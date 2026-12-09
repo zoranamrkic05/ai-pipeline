@@ -1,0 +1,13 @@
+#!/bin/sh
+# medcomply pre-commit: tajne i podaci o pacijentima u fajlovima koji ulaze u commit
+# (GDPR čl. 9 i 32, HIPAA §164.312 i §164.514). Pad blokira commit.
+#
+# Instalacija (jednom po klonu):  git config core.hooksPath scripts/hooks
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+for PY in "$ROOT/.venv/Scripts/python.exe" "$ROOT/.venv/bin/python" python3 python; do
+  if command -v "$PY" >/dev/null 2>&1 && "$PY" -c "import medcomply" >/dev/null 2>&1; then
+    exec "$PY" -m medcomply.hooks pre-commit
+  fi
+done
+echo "medcomply: nije nađen Python sa instaliranim medcomply paketom (vidi CLAUDE.md, Pokretanje)" >&2
+exit 1

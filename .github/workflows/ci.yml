@@ -1,0 +1,66 @@
+# CI pipeline medcomply-ja (docs/PLAN.md §5): testovi, provera usklađenosti, gate i paket dokaza.
+# Gate: pala ili neizvršena KRITIČNA kontrola → `medcomply check` vraća 1 → job pada → merge blokiran
+# (u GitHub podešavanjima grane main ovaj job treba označiti kao obavezan „status check“).
+name: medcomply
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # cela istorija: tajne u istoriji commita, REQ oznake u commit porukama
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalacija
+        run: python -m pip install -e ".[dev]" -e "examples/bezbedan-recept[dev]"
+
+      - name: Tajne i podaci o pacijentima u celom repou (isto što i pre-commit hook)
+        run: python -m medcomply.hooks scan
+
+      - name: Uvoz DDInter baze (primer)
+        working-directory: examples/bezbedan-recept
+        run: python scripts/import_ddinter.py
+
+      # CI env (GitHub ga postavlja) → golden testovi bez baze su pad, ne preskakanje.
+      - name: Testovi (framework + primer, uključujući golden testove)
+        run: python -m pytest -q --junitxml=examples/bezbedan-recept/build/junit.xml
+
+      - name: medcomply check – gate za merge
+        if: success() || failure()
+        run: |
+          mkdir -p build
+          python -m medcomply.cli check examples/bezbedan-recept --json build/compliance-report.json \
+            | tee build/compliance-report.txt
+
+      - name: Izveštaj u rezimeu job-a
+        if: success() || failure()
+        run: |
+          if [ -f build/compliance-report.txt ]; then
+            { echo '## Izveštaj usklađenosti (spremnost za reviziju, ne sertifikacija)'; echo '```';
+              cat build/compliance-report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Paket dokaza kao artefakt
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: medcomply-evidence-${{ github.sha }}
+          path: |
+            build/compliance-report.json
+            build/compliance-report.txt
+            examples/bezbedan-recept/build/junit.xml
+          if-no-files-found: warn
+          retention-days: 90
