@@ -34,12 +34,16 @@ jobs:
       - name: Tajne i podaci o pacijentima u celom repou (isto što i pre-commit hook)
         run: python -m medcomply.hooks scan
 
+      # Pad skeniranja ne sme da sakrije ostale nalaze: uvoz, testovi i gate se pokreću i tada,
+      # da izveštaj pokaže sve što je palo (npr. i podatke pacijenata i pad testova za REQ-04).
       - name: Uvoz DDInter baze (primer)
+        if: success() || failure()
         working-directory: examples/bezbedan-recept
         run: python scripts/import_ddinter.py
 
       # CI env (GitHub ga postavlja) → golden testovi bez baze su pad, ne preskakanje.
       - name: Testovi (framework + primer, uključujući golden testove)
+        if: success() || failure()
         run: python -m pytest -q --junitxml=examples/bezbedan-recept/build/junit.xml
 
       # Neuronski deo: Claude pregleda diff po checklist-u. Savetuje – ne odlučuje o merge-u.
