@@ -71,3 +71,7 @@ settings:
     lockfile: requirements.lock
   release:
     changelog: CHANGELOG.md
+  # Obavezno odobrenje PR-a važi od merge-a PR #3 (uvođenje provere review.human_approval).
+  # PR #1, #2 i #4 su spojeni ranije bez formalnog odobrenja (navedeno u CHANGELOG.md, poznate anomalije).
+  review:
+    since: "bca50bf"

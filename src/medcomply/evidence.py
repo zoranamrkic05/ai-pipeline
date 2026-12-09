@@ -221,7 +221,8 @@ def project_commits(project: Project) -> tuple[list[Commit], str | None]:
     if since:
         git(project, "cat-file", "-e", f"{since}^{{commit}}")  # baca EvidenceError ako ne postoji
         rev = f"{since}..HEAD"
-    raw = git(project, "log", "--format=%H%x1f%an%x1f%aI%x1f%B%x1e", rev, "--", ".")
+    # merge commitovi ne donose nov kod (spajaju već proverene commitove) → ne proveravaju se
+    raw = git(project, "log", "--no-merges", "--format=%H%x1f%an%x1f%aI%x1f%B%x1e", rev, "--", ".")
     commits = []
     for rec in raw.split("\x1e"):
         rec = rec.strip("\n")

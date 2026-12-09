@@ -15,3 +15,5 @@
 - Preuzeti DDInter fajlovi sadrže 160.235 parova i 1.939 lekova, manje od brojeva navedenih na sajtu izvora.
 - DDInter licenca (CC BY-NC-SA 4.0) ne dozvoljava komercijalnu upotrebu; za proizvod je potrebna licencirana baza.
 - Procene ozbiljnosti i verovatnoće u `risks.md` su predlog razvojnog tima i čekaju pregled lekara.
+- PR #1, #2 i #4 su spojeni pre uvođenja provere odobrenja (review.human_approval) i nemaju formalno
+  odobrenje na GitHub-u; obavezno odobrenje važi od merge-a PR #3 (`bca50bf`).
