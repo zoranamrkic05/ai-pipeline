@@ -104,7 +104,10 @@ Ekran za lekara (FastAPI + statični frontend, REQ-09 … REQ-11); kontrola pris
 `settings.control_evidence`. Izveštaj za primer (lokalno): 32 PROŠLO, 20 POTREBNA POTVRDA, 7 NIJE PROVERENO, 0 PALO.
 Od 7 otvorenih: 3 kontrole odobrenja PR-a prolaze tek u CI-ju (GitHub API); review agent čeka `ANTHROPIC_API_KEY`
 (za sada ga ne plaćamo); rok čuvanja, prava lica i enkripcija aplikacija još ne podržava – namerno ostaju otvoreni.
-Sledeće: demo PR sa greškom (`docs/DEMO.md`), README za žiri, prezentacija.
+Demo: PR #7 (`demo/ai-bug`) je **namerno crven i ne spaja se** – bag u REQ-04, CSV sa izmišljenim pacijentima,
+commit bez REQ; scenario i rezervni snimci u `docs/DEMO.md` i `docs/demo/` (PR #9). README za žiri i
+`docs/CINJENICE.md` (proverene brojke za prezentaciju) su gotovi.
+Sledeće: proba demoa po `docs/DEMO.md`, prezentacija (treći član tima).
 
 ## Napomene
 
