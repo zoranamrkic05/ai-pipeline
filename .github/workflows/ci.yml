@@ -57,7 +57,7 @@ jobs:
         run: python -m medcomply.cli review examples/bezbedan-recept --base "origin/${{ github.base_ref }}"
 
       - name: Komentar review-a na PR
-        if: steps.review.outcome == 'success'
+        if: (success() || failure()) && steps.review.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh pr comment "${{ github.event.pull_request.number }}" --body-file examples/bezbedan-recept/build/review/review.md

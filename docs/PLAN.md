@@ -147,9 +147,9 @@ GDPR čl. 32 (podaci pacijenata), IEC 62304 8.2.4 (traceability izmene).
 | 5 | GitHub Actions CI + gate + izveštaj | ✅ (HTML izveštaj, artefakt, `pipefail`) |
 | 6 | Claude review agent (`claude-opus-5-5`, anthropic SDK) | ✅ `medcomply review`, guard rail za lične podatke |
 | 7 | Risk fajl za primer (opasnost → mera → REQ) | ✅ `examples/bezbedan-recept/risks.md` |
-| 8 | Demo PR sa greškom + prezentacija | ⏳ |
+| 8 | Demo PR sa greškom + prezentacija | ✅ demo PR #7 (ne spaja se), `docs/DEMO.md`; ⏳ prezentacija |
 | 9 | Preostale provere: dokumenti, SOUP (lock + pip-audit), konfiguracija, release, `control_evidence`, odobrenja PR-a | ✅ |
-| 10 | Ekran za lekara (FastAPI + statični frontend, REQ-09 … REQ-11) | 🟡 `feature/doctor-ui` |
+| 10 | Ekran za lekara (FastAPI + statični frontend, REQ-09 … REQ-11) | ✅ REQ-10/REQ-11 povezani u `control_evidence` |
 
 Kako se dodaje provera: napravi modul u `src/medcomply/checks/`, funkciju označi sa
 `@register("<check ID iz profila>")`, vrati `CheckOutcome(passed, details, evidence)` i dodaj test.
