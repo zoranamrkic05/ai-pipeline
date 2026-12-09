@@ -1,5 +1,25 @@
+# Okruženja i generisani fajlovi
 .venv/
+venv/
 build/
 __pycache__/
 *.egg-info/
 .pytest_cache/
+
+# Tajne (GDPR čl. 32, HIPAA §164.312) – proverava security.gitignore
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+
+# Baze, logovi i izvozi koji mogu sadržati podatke o pacijentima (GDPR čl. 25, 32)
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+exports/
+patient_data/

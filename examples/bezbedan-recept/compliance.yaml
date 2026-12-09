@@ -36,3 +36,18 @@ settings:
   change_reference_pattern: 'REQ-\d+|RISK-\d+|#\d+'
   risk_acceptance_threshold: 8
   test_record_fields: [data_version]
+  # Zaštita podataka (provere security.* i privacy.*).
+  privacy:
+    # Spoljni servisi koje kod poziva (GDPR čl. 28). Servis koji nije ovde ruši proveru;
+    # ugovor o obradi (DPA) i osnov za prenos potvrđuje odgovorna osoba.
+    external_services:
+      - name: "DDInter 2.0 (preuzimanje javne baze interakcija)"
+        match: ["ddinter.scbdd.com"]
+        location: "van EU (Kina)"
+        personal_data: false   # skripta samo preuzima javne CSV fajlove, ništa ne šalje
+    # Funkcije koje anonimizuju podatke pre logovanja ili slanja (pored anonymize, redact, mask …).
+    sanitizers: []
+    # E-mail domeni koji nisu lični podaci (pored example.com/.org/.net).
+    allowed_email_domains: []
+    # Pregled istorije commita na ključeve visoke pouzdanosti.
+    scan_history: true
