@@ -56,6 +56,9 @@ settings:
   control_evidence:
     audit.trail_tested: [REQ-08]
     oversight.human_final_decision: [REQ-03, REQ-06]
+    security.access_control_tested: [REQ-10]   # 401 bez korisnika, 403 za izdavanje bez uloge lekar
+    audit.exportable: [REQ-11]                 # pregled i JSON izvoz audit loga
+    audit.immutable: [REQ-11]                  # API 405 za izmenu; baza odbija UPDATE/DELETE
   # Kontrola → dokument (postojanje proverava mašina, sadržaj potvrđuje odgovorna osoba).
   documents:
     docs.development_plan: docs/razvojni-plan.md

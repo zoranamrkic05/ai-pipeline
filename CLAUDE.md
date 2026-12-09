@@ -100,10 +100,11 @@ Za sve:
 
 Gotovo: framework sa 7 profila (78 kontrola) i provere za traceability, testove, rizik, zaštitu podataka,
 SOUP, dokumente, release i review; pre-commit hook; CI sa gate-om i paketom dokaza; Claude review agent.
-Izveštaj za primer: 29 PROŠLO, 19 POTREBNA POTVRDA, 11 NIJE PROVERENO, 0 PALO.
-U toku: ekran za lekara (`feature/doctor-ui`, REQ-09 … REQ-11). Posle merge-a povezati u `settings.control_evidence`:
-`security.access_control_tested: [REQ-10]`, `audit.exportable: [REQ-11]`, `audit.immutable: [REQ-11]`.
-Sledeće: demo PR sa greškom, prezentacija (PLAN.md §7).
+Ekran za lekara (FastAPI + statični frontend, REQ-09 … REQ-11); kontrola pristupa i audit log povezani u
+`settings.control_evidence`. Izveštaj za primer (lokalno): 32 PROŠLO, 20 POTREBNA POTVRDA, 7 NIJE PROVERENO, 0 PALO.
+Od 7 otvorenih: 3 kontrole odobrenja PR-a prolaze tek u CI-ju (GitHub API); review agent čeka `ANTHROPIC_API_KEY`
+(za sada ga ne plaćamo); rok čuvanja, prava lica i enkripcija aplikacija još ne podržava – namerno ostaju otvoreni.
+Sledeće: demo PR sa greškom (`docs/DEMO.md`), README za žiri, prezentacija.
 
 ## Napomene
 
