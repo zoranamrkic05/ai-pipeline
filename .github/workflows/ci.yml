@@ -5,11 +5,15 @@ name: medcomply
 
 on:
   pull_request:
+  # odobrenje PR-a ponovo pokreće proveru (review.human_approval)
+  pull_request_review:
+    types: [submitted, dismissed]
   push:
     branches: [main]
 
 permissions:
   contents: read
+  pull-requests: write  # komentar Claude review agenta; čitanje odobrenja (review.human_approval)
 
 jobs:
   compliance:
@@ -25,7 +29,7 @@ jobs:
           cache: pip
 
       - name: Instalacija
-        run: python -m pip install -e ".[dev]" -e "examples/bezbedan-recept[dev]"
+        run: python -m pip install -e ".[dev,review]" -e "examples/bezbedan-recept[dev]"
 
       - name: Tajne i podaci o pacijentima u celom repou (isto što i pre-commit hook)
         run: python -m medcomply.hooks scan
@@ -38,12 +42,32 @@ jobs:
       - name: Testovi (framework + primer, uključujući golden testove)
         run: python -m pytest -q --junitxml=examples/bezbedan-recept/build/junit.xml
 
+      # Neuronski deo: Claude pregleda diff po checklist-u. Savetuje – ne odlučuje o merge-u.
+      # Guard rail: diff sa tajnama ili ličnim podacima se ne šalje (status "blocked").
+      # Samo na otvaranju/izmeni PR-a (ne na odobrenju), da se komentar ne ponavlja.
+      - name: Claude review agent
+        id: review
+        if: github.event_name == 'pull_request' && (success() || failure())
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m medcomply.cli review examples/bezbedan-recept --base "origin/${{ github.base_ref }}"
+
+      - name: Komentar review-a na PR
+        if: steps.review.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file examples/bezbedan-recept/build/review/review.md
+
       - name: medcomply check – gate za merge
         if: success() || failure()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # review.human_approval čita odobrenja PR-a
         run: |
+          # bez pipefail bi izlazni kod bio od `tee` (uvek 0) i gate nikad ne bi pao
+          set -o pipefail
           mkdir -p build
           python -m medcomply.cli check examples/bezbedan-recept --json build/compliance-report.json \
-            | tee build/compliance-report.txt
+            --html build/compliance-report.html | tee build/compliance-report.txt
 
       - name: Izveštaj u rezimeu job-a
         if: success() || failure()
@@ -61,6 +85,9 @@ jobs:
           path: |
             build/compliance-report.json
             build/compliance-report.txt
+            build/compliance-report.html
             examples/bezbedan-recept/build/junit.xml
+            examples/bezbedan-recept/build/test_results.json
+            examples/bezbedan-recept/build/review/
           if-no-files-found: warn
           retention-days: 90

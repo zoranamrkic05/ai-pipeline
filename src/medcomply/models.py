@@ -65,6 +65,11 @@ class Attestation:
     statement: str
 
 
+class NotVerified(Exception):
+    """Provera ne može da donese sud u ovom kontekstu (npr. mapiranje nije podešeno, ili odobrenja
+    se vide samo u CI-ju). Engine daje NOT_VERIFIED sa ovom porukom – nikad PASS, nikad tiho."""
+
+
 @dataclass
 class CheckOutcome:
     """Ono što vraća implementacija provere."""

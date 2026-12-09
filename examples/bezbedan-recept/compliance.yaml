@@ -51,3 +51,23 @@ settings:
     allowed_email_domains: []
     # Pregled istorije commita na ključeve visoke pouzdanosti.
     scan_history: true
+  # Kontrola → zahtevi čiji testovi je dokazuju (provera mapped.check_by_requirement_tests).
+  # Nepovezane kontrole (npr. kontrola pristupa) ostaju NIJE PROVERENO dok ne postoji zahtev sa testovima.
+  control_evidence:
+    audit.trail_tested: [REQ-08]
+    oversight.human_final_decision: [REQ-03, REQ-06]
+  # Kontrola → dokument (postojanje proverava mašina, sadržaj potvrđuje odgovorna osoba).
+  documents:
+    docs.development_plan: docs/razvojni-plan.md
+    docs.architecture: docs/arhitektura.md
+    docs.problem_resolution: docs/resavanje-problema.md
+    docs.postmarket: docs/pracenje-posle-pustanja.md
+    docs.privacy_notice: docs/obavestenje-o-privatnosti.md
+    docs.records_of_processing: docs/evidencija-obrade.md
+    docs.breach_procedure: docs/povreda-podataka.md
+    docs.dpia: docs/dpia.md
+    privacy.data_inventory: docs/popis-podataka.md
+  soup:
+    lockfile: requirements.lock
+  release:
+    changelog: CHANGELOG.md
