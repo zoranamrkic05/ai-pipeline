@@ -207,8 +207,6 @@ async function checkPrescription() {
   }
 }
 
-const ICONS = { danger: "⛔", warning: "⚠", caution: "⚠", "unknown-level": "❓", unverified: "❓", "no-record": "ℹ", neutral: "ℹ" };
-
 function drugCell(query, drug) {
   return el("td", {}, query, drug ? el("span", { class: "drug-sub" }, `${drug.name} · ${drug.id}`) : null);
 }
@@ -218,8 +216,8 @@ function renderReport(report) {
   const overall = $("overall");
   overall.className = `overall tone-${report.display.tone}`;
   overall.textContent = "";
-  overall.append(el("span", { class: "icon", "aria-hidden": "true" }, ICONS[report.display.tone] || "ℹ"),
-    report.display.label);
+  // ikonica se crta u CSS-u prema tonu (!, ?, i); tekst statusa uvek dolazi iz API-ja
+  overall.append(el("span", { class: "icon", "aria-hidden": "true" }), el("span", {}, report.display.label));
   $("result-version").textContent = report.data_version;
 
   const body = $("pairs-body");
