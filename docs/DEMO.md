@@ -27,10 +27,10 @@ git config core.hooksPath scripts/hooks
 |---|---|---|---|
 | 1 | 0:00–0:40 | Ekran za lekara: Major traži obrazloženje, nepoznat lek nikad nije zelen | `01-*.png`, `02-*.png` |
 | 2 | 0:40–1:10 | AI commit sa greškom → pre-commit ga blokira | `03-pre-commit-blokiran.png` |
-| 3 | 1:10–2:00 | PR → CI crven, spisak članova standarda | `04-ci-gate.png`, `04a-ci-testovi.png` |
+| 3 | 1:10–2:00 | PR → CI crven, spisak članova standarda | `04-ci-github.png` (pravi CI), `04-ci-gate.png`, `04a-ci-testovi.png` (isti nalazi lokalno) |
 | 4 | 2:00–2:40 | HTML izveštaj sa traceability matricom | `05-html-izvestaj.png`, `05b-traceability-matrica.png` |
-| 5 | 2:40–3:10 | Komentar Claude review agenta (guard rail) | `06-review-agent.png` |
-| 6 | 3:10–3:40 | Odobrenje čoveka | `07-odobrenje-coveka.png` |
+| 5 | 2:40–3:10 | Komentar Claude review agenta (guard rail) | `06-review-agent.png` (pravi komentar na PR-u #7) |
+| 6 | 3:10–3:40 | Odobrenje čoveka | `07a-pr-odobren.png` (PR #7 odobren), `07-odobrenje-coveka.png` |
 
 ### 1. Ekran za lekara (REQ-03, REQ-04, REQ-06, REQ-09)
 
@@ -83,6 +83,10 @@ Demo PR je zato napravljen **namerno** sa `--no-verify`.
 ### 3. PR → CI crven, uz spisak članova standarda
 
 Otvoriti PR [#7](https://github.com/zoranamrkic05/ai-pipeline/pull/7) „Quick fix for unknown drugs“ → **Checks** → job `compliance`.
+
+Vidi se u CI-ju: pada skeniranje repoa (CSV sa podacima pacijenata), testovi se ipak pokreću i padaju,
+review agent piše komentar, a korak **medcomply check – gate za merge** pada. Izveštaj sa članovima
+standarda je u rezimeu job-a (vidljiv prijavljenom korisniku) i u artefaktu `medcomply-evidence-…`.
 
 Lokalno isto (ako CI ne radi):
 
@@ -141,6 +145,9 @@ Rečenica: *AI savetuje, a ne odlučuje – merge blokiraju testovi, pravila i �
 Na PR-u: **Files changed → Review changes → Request changes** (recenzent je druga članica tima).
 Odobrenje ili zahtev za izmenom ponovo pokreće CI (`pull_request_review`), a kontrole
 `IEC62304-5.5.4-REVIEW` i `AISDLC-HUMAN-APPROVAL` čitaju odobrenja preko GitHub API-ja.
+
+Na `main` je uključeno pravilo grane: obavezna provera `compliance` i odobrenje čoveka. PR #7 je
+**odobren** (`07a-pr-odobren.png`), a dugme Merge je ipak blokirano jer je `compliance` crven.
 
 Vidi se: čak i da čovek odobri PR, merge ostaje blokiran dok kritične kontrole padaju – i obrnuto,
 zelene provere bez odobrenja čoveka nisu dovoljne da AI kod uđe u `main`.
