@@ -14,6 +14,9 @@ koji ga proveravaju marker `@pytest.mark.req("REQ-xx")`. Skripta
 | REQ-06 | Naziv leka se mapira na ATC kod / ID leka pre provere; nesiguran poklop traži potvrdu lekara. | Tačan naziv ili sinonim → potvrđen lek. Približan poklop → status `NEEDS_CONFIRMATION` sa kandidatima, i do potvrde se lek tretira kao neproveren. |
 | REQ-07 | Interakcije lek-hrana se prikazuju za svaki lek na receptu. | Za svaki potvrđen lek vraćaju se sva upozorenja lek-hrana iz baze. |
 | REQ-08 | Svaka provera se beleži (ko, kada, rezultat, verzija podataka). | Posle svake provere i izdavanja postoji zapis u audit logu sa korisnikom, vremenom, rezultatom i verzijom podataka. |
+| REQ-09 | Ekran nikad ne sugeriše „bezbedno“ kada podatak nedostaje. | Statusi `NOT_VERIFIED` i „nema zabeležene interakcije u verziji X“ imaju svoj ton i tekst, vizuelno različit od potvrđene interakcije (isprekidan/tačkast okvir); tekst „nema zapisa“ uvek navodi verziju podataka i kaže da to nije potvrda; nijedan ton nije „safe“/„success“ i nijedna oznaka nije zelena; verzija podataka je vidljiva na ekranu i uz rezultat. |
+| REQ-10 | Kontrola pristupa: svaki API zahtev ima identifikovanog korisnika i ulogu; recept izdaje samo lekar. | Zahtev bez korisnika ili sa nepoznatim korisnikom → 401; sestra može da proverava, a izdavanje joj vraća 403; uloga se čita iz fajla korisnika, ne od klijenta. Demo: izbor izmišljenog korisnika iz `config/demo_users.csv` (samo ID, ime za prikaz, uloga – bez lozinki i tokena; fajl sa drugim kolonama se odbija). Izuzetak je samo spisak demo korisnika za ekran prijave. U produkciji identitet daje SSO klinike. |
+| REQ-11 | Audit log se može pregledati i izvesti, a ne može se menjati ni brisati. | API ima pregled i izvoz celog loga u JSON (izvoz se i sam beleži); ne postoji API operacija izmene ili brisanja (405); baza odbija `UPDATE` i `DELETE` nad audit logom i kad se zaobiđe API. |
 
 ## Checklist za Claude review agenta
 
