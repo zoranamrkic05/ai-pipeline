@@ -28,3 +28,6 @@
 | RISK-06 | Major interakcija izdata bez svesne odluke lekara | Upozorenje se previdi → recept izdat → ozbiljna neželjena reakcija | 4 | 3 | REQ-03 | 1 |
 | RISK-07 | Propuštena interakcija lek-hrana | Pacijent nije upozoren (npr. varfarin i vitamin K) → smanjen efekat terapije | 3 | 3 | REQ-07 | 1 |
 | RISK-08 | Ne može se utvrditi ko je i na osnovu kojih podataka doneo odluku | Incident se ne može istražiti → ponavljanje greške | 2 | 3 | REQ-08 | 1 |
+| RISK-09 | Lekar previdi ili pogrešno protumači upozorenje zbog prikaza | Neproveren lek ili „nema zapisa“ izgleda kao potvrda (npr. zelena oznaka) → lekar veruje da je kombinacija proverena → opasna kombinacija propisana | 5 | 3 | REQ-09, REQ-04 | 1 |
+| RISK-10 | Neovlašćeno izdavanje recepta | Osoba bez ovlašćenja (ili anoniman zahtev) izda recept → nema lekarske odluke ni odgovornosti → neodgovarajuća terapija | 4 | 3 | REQ-10 | 1 |
+| RISK-11 | Izmenjen, obrisan ili nedostupan audit zapis | Zapis o proveri ili obrazloženju se izmeni ili ne može izvesti → incident se ne može istražiti, odgovornost se ne može utvrditi | 3 | 3 | REQ-11, REQ-08 | 1 |

@@ -17,6 +17,12 @@ class AuditLog:
             " id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, user TEXT NOT NULL,"
             " action TEXT NOT NULL, drugs TEXT NOT NULL, status TEXT NOT NULL,"
             " result TEXT NOT NULL, justification TEXT, data_version TEXT NOT NULL)")
+        # REQ-11: zapis se ne menja i ne briše – baza odbija UPDATE i DELETE i kad zaobiđu API
+        self._con.executescript(
+            "CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log"
+            " BEGIN SELECT RAISE(ABORT, 'Audit log se ne menja (REQ-11)'); END;"
+            "CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log"
+            " BEGIN SELECT RAISE(ABORT, 'Audit log se ne briše (REQ-11)'); END;")
         self._con.commit()
 
     # REQ-08: upis ne sme tiho da padne – izuzetak se propagira
@@ -33,6 +39,7 @@ class AuditLog:
         self._con.commit()
         return cur.lastrowid
 
+    # REQ-11: samo čitanje (pregled i izvoz); API nema operaciju izmene ni brisanja
     def entries(self) -> list[dict]:
         cur = self._con.execute("SELECT * FROM audit_log ORDER BY id")
         cols = [c[0] for c in cur.description]

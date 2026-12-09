@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bezbedan recept – provera interakcija</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Bezbedan recept</h1>
+    <p class="sub">Provera interakcija lek-lek i lek-hrana · podrška odluci, konačnu odluku donosi lekar</p>
+  </div>
+  <div class="who">
+    <label for="user-select">Korisnik</label>
+    <select id="user-select"><option value="">— izaberite —</option></select>
+    <span id="user-role" class="role-badge" hidden></span>
+  </div>
+</header>
+
+<div id="data-version" class="data-version">Verzija podataka: učitavanje…</div>
+<div id="global-error" class="alert tone-danger" role="alert" hidden></div>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="recept" role="tab" aria-selected="true">Recept</button>
+  <button class="tab" data-tab="audit" role="tab" aria-selected="false">Audit log</button>
+</nav>
+
+<main>
+  <section id="tab-recept" class="panel">
+    <div id="login-hint" class="alert tone-neutral">Izaberite korisnika gore desno da biste radili sa receptom.</div>
+
+    <div id="workspace" hidden>
+      <div class="card">
+        <h2>1. Lekovi na receptu</h2>
+        <p class="privacy-note">Ekran ne traži nikakve podatke o pacijentu – unosite samo nazive lekova.</p>
+        <form id="add-form" class="add-form" autocomplete="off">
+          <input id="drug-input" type="text" maxlength="200"
+                 placeholder="Naziv leka, npr. „Farin“, „Brufen 400“" aria-label="Naziv leka">
+          <button type="submit" class="btn primary">Dodaj lek</button>
+        </form>
+        <ul id="items" class="items"></ul>
+        <p id="items-empty" class="muted">Još nema lekova.</p>
+        <div class="actions">
+          <button id="check-btn" class="btn primary" disabled>Proveri recept</button>
+          <button id="clear-btn" class="btn">Novi recept</button>
+        </div>
+      </div>
+
+      <div id="result" class="card" hidden>
+        <h2>2. Rezultat provere</h2>
+        <div id="overall" class="overall"></div>
+        <p class="meta-line">Provereno prema bazi verzije <strong id="result-version"></strong></p>
+
+        <h3>Parovi lekova</h3>
+        <table class="pairs">
+          <thead><tr><th>Lek A</th><th>Lek B</th><th>Nivo iz baze</th><th>Status</th><th>Preporuka iz baze</th></tr></thead>
+          <tbody id="pairs-body"></tbody>
+        </table>
+        <p id="pairs-empty" class="muted" hidden>Samo jedan lek – nema parova za proveru.</p>
+
+        <h3>Upozorenja lek-hrana</h3>
+        <div id="food"></div>
+
+        <details class="legend">
+          <summary>Legenda oznaka</summary>
+          <ul>
+            <li><span class="pill tone-danger">Major</span> ozbiljna interakcija – izdavanje traži obrazloženje</li>
+            <li><span class="pill tone-warning">Moderate</span> umerena interakcija</li>
+            <li><span class="pill tone-caution">Minor</span> blaga interakcija</li>
+            <li><span class="pill tone-unknown-level">Unknown</span> interakcija postoji, nivo nepoznat – ne tretirati kao blagu</li>
+            <li><span class="pill tone-no-record">nema zapisa</span> u ovoj verziji baze nema zapisa – to <strong>nije</strong> potvrda da je kombinacija bez rizika</li>
+            <li><span class="pill tone-unverified">NIJE PROVERENO</span> lek nije potvrđen u bazi – par nije proveren</li>
+          </ul>
+        </details>
+      </div>
+
+      <div id="issue-card" class="card" hidden>
+        <h2>3. Izdavanje recepta</h2>
+        <div id="issue-nurse" class="alert tone-neutral" hidden>
+          Uloga „Medicinska sestra“ može samo da proverava recept. Izdaje ga lekar.
+        </div>
+        <form id="issue-form" hidden>
+          <label for="justification" id="justification-label">Obrazloženje lekara (opciono)</label>
+          <textarea id="justification" rows="3" maxlength="2000"
+                    placeholder="Npr. kratkotrajna terapija uz kontrolu INR"></textarea>
+          <p id="justification-hint" class="hint"></p>
+          <button type="submit" id="issue-btn" class="btn primary">Izdaj recept</button>
+        </form>
+        <div id="issue-result" class="alert" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-audit" class="panel" hidden>
+    <div class="card">
+      <div class="audit-head">
+        <h2>Audit log</h2>
+        <div>
+          <button id="audit-refresh" class="btn">Osveži</button>
+          <button id="audit-export" class="btn primary">Izvezi JSON</button>
+        </div>
+      </div>
+      <p class="muted">Zapisi se ne mogu menjati ni brisati. Svaka provera, izdavanje i izvoz se beleže.</p>
+      <table class="audit">
+        <thead><tr><th>#</th><th>Vreme (UTC)</th><th>Korisnik</th><th>Radnja</th><th>Lekovi</th><th>Status</th><th>Obrazloženje</th><th>Verzija podataka</th></tr></thead>
+        <tbody id="audit-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  Podaci: DDInter 2.0 (CC BY-NC-SA 4.0). Prototip za demonstraciju – nije sertifikovan medicinski uređaj.
+</footer>
+</body>
+</html>
