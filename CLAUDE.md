@@ -17,6 +17,7 @@ python -m venv .venv
 cd examples/bezbedan-recept && ../../.venv/Scripts/python scripts/import_ddinter.py && cd ../..
 .venv/Scripts/python -m pytest -q                    # testovi frameworka + primera; svi moraju proći
 .venv/Scripts/medcomply check examples/bezbedan-recept     # izveštaj usklađenosti za primer
+cd examples/bezbedan-recept && ../../.venv/Scripts/uvicorn bezbedan_recept.api:app --reload   # ekran za lekara: http://127.0.0.1:8000
 ```
 
 `build/` nije u git-u: posle kloniranja ili izmene podataka primera ponovo pokreni uvoz.
