@@ -113,6 +113,19 @@ Pipeline:
 
 Kontrola čija provera još nije implementirana dobija `NOT_VERIFIED` – framework je pošten od prvog dana.
 
+### Ugovor za rezultate testova (nezavisno od jezika)
+
+Provere čitaju `paths.test_results` (JSON), koji svaki projekat proizvodi iz svog test alata
+(primer: `examples/bezbedan-recept/tests/conftest.py`):
+
+```
+{"meta":  {"generated_at": "...", "commit": "<sha>", "run_by": "...", "data_version": "...", "dirty": false},
+ "tests": {"<test id>": {"reqs": ["REQ-01"], "outcome": "passed|failed|skipped|error|not-run", "golden": true}}}
+```
+
+Rezultati moraju biti za trenutni commit (inače `tests.passing` pada). U CI-ju: prvo testovi, pa
+`medcomply check`; checkout mora imati celu istoriju (`fetch-depth: 0`) zbog provera commitova.
+
 ## 6. Demo scenario
 
 AI napravi pull request koji:
@@ -130,10 +143,10 @@ GDPR čl. 32 (podaci pacijenata), IEC 62304 8.2.4 (traceability izmene).
 | 1 | Aplikacija u `examples/bezbedan-recept/`, kostur frameworka, `compliance.yaml` | ✅ |
 | 2 | Profili sa kontrolama (iec62304, iso14971, gdpr, hipaa, fda-part11, ai-sdlc, eu-ai-act) | ✅ 78 kontrola |
 | 3 | Pre-commit provere: tajne, podaci o pacijentima, `.gitignore`, REQ u commitu | ⏳ |
-| 4 | Traceability provere i matrica (koristi `build/test_results.json` primera) | ⏳ |
+| 4 | Traceability provere i matrica (koristi `build/test_results.json` primera) | ✅ grana `feature/traceability-risk` |
 | 5 | GitHub Actions CI + gate + izveštaj | ⏳ |
 | 6 | Claude review agent (`claude-opus-5-5`, anthropic SDK) | ⏳ |
-| 7 | Risk fajl za primer (opasnost → mera → REQ) | ⏳ |
+| 7 | Risk fajl za primer (opasnost → mera → REQ) | ✅ `examples/bezbedan-recept/risks.md` |
 | 8 | Demo PR sa greškom + prezentacija | ⏳ |
 
 Kako se dodaje provera: napravi modul u `src/medcomply/checks/`, funkciju označi sa

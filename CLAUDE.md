@@ -54,7 +54,9 @@ Primer aplikacije (važe i dalje):
 Za sve:
 10. Ne menjaj test da bi prošao. Ako test pada, prvo proveri da li je kod pogrešan.
 11. U repo nikad ne idu tajne ni podaci pravih pacijenata (ni u test podacima, logovima, commitima).
-12. Radi u svojoj grani i preko PR-a; commit poruka pominje zadatak/zahtev.
+12. Radi u svojoj grani i preko PR-a. **Commit koji menja primer** (`examples/…`) mora da navede
+    `REQ-xx`, `RISK-xx` ili `#broj` problema, i **svaki commit** izjavljuje poreklo: trailer
+    `Co-Authored-By: <AI model>` ili `AI-Assisted: no` (provere `trace.commit_references`, `ai.provenance`).
 
 ## Konvencije
 
