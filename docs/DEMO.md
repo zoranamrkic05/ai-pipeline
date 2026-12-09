@@ -16,7 +16,7 @@ cd examples\bezbedan-recept; ..\..\.venv\Scripts\python scripts\import_ddinter.p
 git config core.hooksPath scripts/hooks
 ```
 
-- Otvoriti unapred u pregledaču: PR „Quick fix for unknown drugs“ (grana `demo/ai-bug`), njegov
+- Otvoriti unapred u pregledaču: PR [#7](https://github.com/zoranamrkic05/ai-pipeline/pull/7) „Quick fix for unknown drugs“ (grana `demo/ai-bug`), njegov
   CI job i komentar review agenta; preuzeti artefakt `medcomply-evidence-…` (HTML izveštaj).
 - U drugom terminalu pokrenuti ekran za lekara (korak 1).
 - Zatvoriti sve što prikazuje tokene ili lozinke (podešavanja GitHub-a, `.env`, istoriju terminala).
@@ -82,7 +82,7 @@ Demo PR je zato napravljen **namerno** sa `--no-verify`.
 
 ### 3. PR → CI crven, uz spisak članova standarda
 
-Otvoriti PR „Quick fix for unknown drugs“ → **Checks** → job `compliance`.
+Otvoriti PR [#7](https://github.com/zoranamrkic05/ai-pipeline/pull/7) „Quick fix for unknown drugs“ → **Checks** → job `compliance`.
 
 Lokalno isto (ako CI ne radi):
 
