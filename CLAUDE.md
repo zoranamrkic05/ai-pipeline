@@ -21,6 +21,23 @@ cd examples/bezbedan-recept && ../../.venv/Scripts/python scripts/import_ddinter
 
 `build/` nije u git-u: posle kloniranja ili izmene podataka primera ponovo pokreni uvoz.
 
+### Pre-commit hook (obavezno, jednom po klonu)
+
+```
+git config core.hooksPath scripts/hooks
+```
+
+Pre svakog commita hook (`scripts/hooks/pre-commit` → `python -m medcomply.hooks pre-commit`) proverava
+fajlove koji ulaze u commit: tajne (ključevi, lozinke, `.env`, `*.pem` …) i podatke o pacijentima (JMBG,
+LBO, e-mail, telefon, CSV kolone tipa `jmbg`/`prezime`). Nalaz blokira commit; vrednost se ne ispisuje.
+Hook koristi `.venv` iz korena repoa, pa venv mora postojati (koraci iznad).
+
+- Ceo repo ručno (isto radi CI): `.venv/Scripts/python -m medcomply.hooks scan`.
+- Nalaz je lažan (npr. dokumentacija formata)? Dodaj `medcomply: ignore` u taj red; broj izuzetih
+  redova ide u izveštaj, pa ga revizor vidi. **Ne koristi `git commit --no-verify`** – CI ionako pada.
+- Test podaci u kodu testova se sklapaju u runtime-u (npr. `"ana" + "@" + "gmail.com"`), da ni test
+  fajl ne sadrži nešto što liči na pravi podatak (vidi `tests/test_checks_privacy.py`).
+
 ## Struktura
 
 - `docs/PLAN.md` – plan projekta, odluke, redosled rada. **Izvor istine za pravac.**
