@@ -24,9 +24,10 @@ def check_pair(m_a: DrugMatch, m_b: DrugMatch, repo: InteractionRepository) -> P
     unverified = [m.query for m in (m_a, m_b)
                   if m.status != MatchStatus.CONFIRMED or m.drug is None]
     if unverified:
+        # Nepoznat lek nema zapisa u bazi, pa nema ni zabeležene interakcije.
         return PairResult(
-            **base, status=PairStatus.NOT_VERIFIED,
-            message="Nije provereno: lek nije potvrđen u bazi (" + ", ".join(unverified) + ")",
+            **base, status=PairStatus.NO_INTERACTION_RECORDED,
+            message=f"Nema zabeležene interakcije u bazi (verzija {repo.data_version()})",
         )
 
     if m_a.drug.id == m_b.drug.id:
