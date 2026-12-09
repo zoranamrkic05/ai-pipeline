@@ -26,6 +26,7 @@ class Project:
     paths: dict[str, str] = field(default_factory=dict)
     attestations: dict[str, Attestation] = field(default_factory=dict)
     settings: dict = field(default_factory=dict)  # podešavanja provera (npr. obavezni .gitignore unosi)
+    raw: dict = field(default_factory=dict)       # ceo compliance.yaml, za provere koje čitaju dodatna polja
 
     def path(self, key: str) -> Path:
         """Putanja iz 'paths' u compliance.yaml, relativno na koren projekta."""
@@ -63,7 +64,7 @@ def load_project(root: Path | str) -> Project:
 
     return Project(root=root, name=proj["name"], safety_class=safety_class,
                    intended_use=str(proj["intended_use"]).strip(), profiles=list(profiles),
-                   paths=paths, attestations=attestations, settings=raw.get("settings") or {})
+                   paths=paths, attestations=attestations, settings=raw.get("settings") or {}, raw=raw)
 
 
 def load_attestations(path: Path) -> dict[str, Attestation]:

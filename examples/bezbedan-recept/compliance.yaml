@@ -3,6 +3,9 @@ project:
   name: "Bezbedan recept"
   # IEC 62304 4.3: propuštena interakcija lekova može dovesti do ozbiljne povrede → klasa C (najstroža).
   safety_class: C
+  safety_class_rationale: >
+    Propuštena ili pogrešno prikazana interakcija lekova može dovesti do ozbiljne povrede ili smrti
+    pacijenta (risks.md: RISK-01, RISK-03); spoljna mera (provera lekara) se ne uračunava u smanjenje klase.
   intended_use: >
     Podrška lekaru u privatnoj klinici: provera interakcija lek-lek i lek-hrana na receptu prema
     DDInter 2.0 bazi. Konačnu odluku donosi lekar.
@@ -24,6 +27,12 @@ paths:
   knowledge_base_tests: tests/test_golden.py
   test_results: build/test_results.json
   attestations: compliance/attestations.yaml
+  risks: risks.md
 
 settings:
   requirement_id_pattern: "REQ-\\d{2}"
+  # Traceability commitova se proverava od usvajanja frameworka (ranija istorija nije imala reference).
+  traceability_since: "07bf1d6"
+  change_reference_pattern: 'REQ-\d+|RISK-\d+|#\d+'
+  risk_acceptance_threshold: 8
+  test_record_fields: [data_version]
