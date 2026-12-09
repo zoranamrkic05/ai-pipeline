@@ -45,6 +45,8 @@ _SSN = re.compile(r"(?<![\w-])(\d{3})-(\d{2})-(\d{4})(?![\w-])")
 
 DEFAULT_ALLOWED_EMAIL_DOMAINS = {"example.com", "example.org", "example.net", "users.noreply.github.com"}
 _RESERVED_TLDS = {"example", "test", "invalid", "localhost", "local"}
+# Sistemske adrese koje ne pripadaju osobi (git remote, commit trailer „Co-Authored-By: … <noreply@…>“).
+_NON_PERSONAL_LOCALS = {"git", "noreply", "no-reply", "no_reply", "donotreply", "do-not-reply"}
 _FILE_TLDS = {"png", "jpg", "jpeg", "gif", "svg", "webp", "py", "js", "ts", "css", "html", "md"}
 
 
@@ -93,8 +95,8 @@ def find_personal_data(text: str, allowed_email_domains: set[str] | None = None)
     for m in (_EMAIL.finditer(text) if "@" in text else ()):
         local, domain = m.group(1).lower(), m.group(2).lower()
         tld = domain.rsplit(".", 1)[-1]
-        if not (domain in allowed or tld in _RESERVED_TLDS or tld in _FILE_TLDS or local == "git"
-                or any(domain.endswith("." + a) for a in allowed)):
+        if not (domain in allowed or tld in _RESERVED_TLDS or tld in _FILE_TLDS
+                or local in _NON_PERSONAL_LOCALS or any(domain.endswith("." + a) for a in allowed)):
             add(m, "e-mail adresa")
     for m in (_PHONE.finditer(text) if ("381" in text or "06" in text) else ()):
         add(m, "broj telefona")

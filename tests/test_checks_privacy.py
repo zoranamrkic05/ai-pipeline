@@ -90,6 +90,7 @@ def test_find_personal_data(line, kind):
     "DDInter1263,Naltrexone,DDInter1,Abacavir,Moderate",   # podaci iz baze znanja
     "lekar" + "@" + "example.com",                          # rezervisan domen za primere
     "git" + "@" + "github.com:org/repo.git",                # git adresa, ne osoba
+    "Co-Authored-By: Claude <noreply" + "@" + "anthropic.com>",  # sistemska adresa u trailer-u
     "ikonica" + "@" + "2x.png",
     f"broj bez konteksta {LBO}",                            # 11 cifara bez oznake LBO
     "verzija 0.0641234567",
