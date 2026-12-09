@@ -19,6 +19,8 @@ cd examples/bezbedan-recept && ../../.venv/Scripts/python scripts/import_ddinter
 .venv/Scripts/medcomply check examples/bezbedan-recept --html build/report.html   # izveštaj + traceability matrica
 .venv/Scripts/medcomply lock examples/bezbedan-recept      # posle izmene zavisnosti primera (SBOM, requirements.lock)
 .venv/Scripts/medcomply review examples/bezbedan-recept --base origin/main   # Claude review (traži ANTHROPIC_API_KEY)
+.venv/Scripts/medcomply check examples/bezbedan-recept     # izveštaj usklađenosti za primer
+cd examples/bezbedan-recept && ../../.venv/Scripts/uvicorn bezbedan_recept.api:app --reload   # ekran za lekara: http://127.0.0.1:8000
 ```
 
 Redosled je bitan: prvo testovi (pišu `build/test_results.json` za trenutni commit), pa `medcomply check`.

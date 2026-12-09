@@ -16,6 +16,7 @@ class DataSourceError(RuntimeError):
 
 class InteractionRepository(Protocol):
     def data_version(self) -> str: ...
+    def metadata(self) -> dict[str, str]: ...
     def get_drug(self, drug_id: str) -> Drug | None: ...
     def find_exact(self, name_norm: str) -> list[Drug]: ...
     def find_synonym(self, name_norm: str) -> Drug | None: ...
@@ -57,6 +58,11 @@ class SQLiteRepository:
 
     def data_version(self) -> str:
         return self._version
+
+    # REQ-09: verzija i izvor podataka se prikazuju uz svaki rezultat
+    def metadata(self) -> dict[str, str]:
+        rows = self._query("SELECT key, value FROM meta ORDER BY key")
+        return {r["key"]: r["value"] for r in rows}
 
     @staticmethod
     def _drug(row) -> Drug:

@@ -1,0 +1,154 @@
+/* Bezbedan recept – ekran za lekara.
+   REQ-09: nijedna oznaka nije zelena i ne postoji ton „bezbedno“. „Nema zapisa“ i
+   „NIJE PROVERENO“ su vizuelno drugačiji od potvrđene interakcije (isprekidan okvir, šrafura). */
+
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --text: #1d2330;
+  --muted: #5b6475;
+  --border: #d6dae1;
+  --accent: #1f4e8c;
+  --accent-text: #ffffff;
+
+  --danger-bg: #fde8e8;  --danger-fg: #8a1414;  --danger-bd: #c62828;
+  --warning-bg: #fff0dc; --warning-fg: #7a3d00; --warning-bd: #e07b00;
+  --caution-bg: #fff8cc; --caution-fg: #5c4a00; --caution-bd: #c9a400;
+  --unknown-bg: #efe7f7; --unknown-fg: #4a2a6e; --unknown-bd: #7e57c2;
+  --unverified-bg: #eceef1; --unverified-fg: #3a4150; --unverified-bd: #6b7280;
+  --norecord-bg: #e8eef7; --norecord-fg: #1f3a5f; --norecord-bd: #6b88b0;
+  --neutral-bg: #f1f3f6; --neutral-fg: #2b3240; --neutral-bd: #aab2bf;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c; --surface: #1d2129; --text: #e6e9ef; --muted: #9aa3b2; --border: #343a46;
+    --accent: #5b8fd6; --accent-text: #0d1117;
+    --danger-bg: #3a1618;  --danger-fg: #ffb4b4;  --danger-bd: #e05252;
+    --warning-bg: #3a2610; --warning-fg: #ffcc8a; --warning-bd: #e08a1e;
+    --caution-bg: #33300f; --caution-fg: #f2e08a; --caution-bd: #c9a400;
+    --unknown-bg: #2c2238; --unknown-fg: #d7c2f2; --unknown-bd: #9b7bd4;
+    --unverified-bg: #2a2e36; --unverified-fg: #c9ced8; --unverified-bd: #8a93a3;
+    --norecord-bg: #1e2a3a; --norecord-fg: #bcd0ec; --norecord-bd: #6b88b0;
+    --neutral-bg: #252a33; --neutral-fg: #d4d9e2; --neutral-bd: #5a6272;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1 { font-size: 1.35rem; margin: 0; }
+h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+h3 { font-size: .95rem; margin: 1.25rem 0 .5rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: .9rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.sub { margin: .1rem 0 0; color: var(--muted); font-size: .85rem; }
+.who { display: flex; align-items: center; gap: .5rem; }
+.who label { color: var(--muted); font-size: .85rem; }
+select, input[type=text], textarea {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: .45rem .6rem;
+}
+.role-badge { font-size: .8rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); }
+
+.data-version { padding: .4rem 1.25rem; font-size: .85rem; color: var(--muted); border-bottom: 1px solid var(--border); }
+.data-version strong { color: var(--text); }
+
+.tabs { display: flex; gap: .25rem; padding: .75rem 1.25rem 0; }
+.tab {
+  font: inherit; background: none; border: 1px solid transparent; border-bottom: none;
+  padding: .45rem .9rem; border-radius: 6px 6px 0 0; cursor: pointer; color: var(--muted);
+}
+.tab.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; }
+
+main { padding: 0 1.25rem 1.5rem; }
+.panel { max-width: 1100px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 1rem 1.15rem; margin-top: 1rem;
+}
+.muted { color: var(--muted); }
+.privacy-note { margin: -.25rem 0 .75rem; font-size: .85rem; color: var(--muted); }
+
+.btn {
+  font: inherit; cursor: pointer; padding: .45rem .9rem; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.btn.small { padding: .2rem .55rem; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.add-form { display: flex; gap: .5rem; }
+.add-form input { flex: 1; min-width: 0; }
+.actions { display: flex; gap: .5rem; margin-top: .75rem; }
+
+.items { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: .5rem; }
+.item { border: 1px solid var(--border); border-left-width: 5px; border-radius: 6px; padding: .5rem .7rem; }
+.item-head { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.item-query { font-weight: 600; }
+.item-status { font-size: .88rem; }
+.candidates { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; align-items: center; }
+.candidates span { font-size: .85rem; color: var(--muted); }
+
+/* tonovi (REQ-09) – nema zelenog ni „bezbedno“ */
+.tone-danger { background: var(--danger-bg); color: var(--danger-fg); border-color: var(--danger-bd); }
+.tone-warning { background: var(--warning-bg); color: var(--warning-fg); border-color: var(--warning-bd); }
+.tone-caution { background: var(--caution-bg); color: var(--caution-fg); border-color: var(--caution-bd); }
+.tone-unknown-level { background: var(--unknown-bg); color: var(--unknown-fg); border-color: var(--unknown-bd); }
+.tone-neutral, .tone-identified { background: var(--neutral-bg); color: var(--neutral-fg); border-color: var(--neutral-bd); }
+.tone-needs-confirmation { background: var(--caution-bg); color: var(--caution-fg); border-color: var(--caution-bd); border-style: dashed; }
+/* nema podatka: isprekidan okvir i šrafura, nikad ispunjena „potvrđena“ oznaka */
+.tone-unverified {
+  color: var(--unverified-fg); border-color: var(--unverified-bd); border-style: dashed;
+  background: repeating-linear-gradient(135deg, var(--unverified-bg) 0 8px, transparent 8px 14px);
+}
+.tone-no-record { background: var(--norecord-bg); color: var(--norecord-fg); border-color: var(--norecord-bd); border-style: dotted; }
+
+.alert { border: 1px solid; border-left-width: 6px; border-radius: 6px; padding: .6rem .8rem; margin-top: .75rem; }
+.overall { border: 2px solid; border-left-width: 10px; border-radius: 8px; padding: .8rem 1rem; font-weight: 600; font-size: 1.05rem; }
+.overall .icon { margin-right: .4rem; }
+.meta-line { font-size: .85rem; color: var(--muted); margin: .5rem 0 0; }
+
+.pill { display: inline-block; border: 1px solid; border-radius: 999px; padding: 0 .55rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.pairs tr td:first-child { border-left: 5px solid transparent; }
+.pairs tr.row-danger td:first-child { border-left-color: var(--danger-bd); }
+.pairs tr.row-warning td:first-child { border-left-color: var(--warning-bd); }
+.pairs tr.row-caution td:first-child { border-left-color: var(--caution-bd); }
+.pairs tr.row-unknown-level td:first-child { border-left-color: var(--unknown-bd); }
+.pairs tr.row-unverified td:first-child { border-left: 5px dashed var(--unverified-bd); }
+.pairs tr.row-no-record td:first-child { border-left: 5px dotted var(--norecord-bd); }
+.drug-sub { display: block; font-size: .8rem; color: var(--muted); }
+
+.food-drug { margin: .5rem 0; }
+.food-drug h4 { margin: 0 0 .25rem; font-size: .95rem; }
+.food-list { margin: 0; padding-left: 1.1rem; }
+
+.legend { margin-top: 1rem; font-size: .88rem; }
+.legend ul { list-style: none; padding: 0; display: grid; gap: .35rem; }
+
+#issue-form { display: grid; gap: .5rem; }
+#issue-form label { font-weight: 600; }
+#issue-form label.required::after { content: " *"; color: var(--danger-bd); }
+.hint { margin: 0; font-size: .85rem; color: var(--muted); }
+
+.audit-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.audit-head h2 { margin: 0; }
+.audit td { font-size: .85rem; }
+
+.footer { padding: 1rem 1.25rem 2rem; color: var(--muted); font-size: .8rem; }
+
+@media (max-width: 720px) {
+  .pairs thead { display: none; }
+  .pairs tr { display: block; border-bottom: 1px solid var(--border); padding: .4rem 0; }
+  .pairs td { display: block; border: none; padding: .15rem .5rem; }
+  .audit { display: block; overflow-x: auto; }
+}
