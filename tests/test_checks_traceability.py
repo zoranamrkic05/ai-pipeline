@@ -271,3 +271,22 @@ def test_project_rules_found_up_to_repo_root(repo_project, tmp_path):
     assert not traceability.ai_project_rules(repo_project).passed
     (tmp_path / "CLAUDE.md").write_text("pravila", encoding="utf-8")
     assert traceability.ai_project_rules(repo_project).passed
+
+
+def test_merge_commits_are_not_checked(repo_project, tmp_path):
+    """Merge commit ne donosi nov kod; proveravaju se commitovi koje spaja."""
+    base = subprocess.run(["git", "-C", str(tmp_path), "rev-parse", "HEAD"], capture_output=True,
+                          text=True, check=True).stdout.strip()
+    cfg = tmp_path / "compliance.yaml"
+    cfg.write_text(cfg.read_text(encoding="utf-8") + f"  traceability_since: '{base}'\n", encoding="utf-8")
+    _commit(tmp_path, "Set baseline REQ-01\n\nAI-Assisted: no", "z.txt")
+    _git(tmp_path, "checkout", "-q", "-b", "side")
+    _commit(tmp_path, "Side work REQ-02\n\nAI-Assisted: no", "s.txt")
+    _git(tmp_path, "checkout", "-q", "-")
+    _commit(tmp_path, "Main work REQ-01\n\nAI-Assisted: no", "m.txt")
+    _git(tmp_path, "merge", "-q", "--no-ff", "side", "-m", "Merge branch 'side'")
+    p = load_project(tmp_path)
+    assert traceability.commit_references(p).passed
+    assert traceability.ai_provenance(p).passed
+    _commit(tmp_path, "No reference here", "n.txt")
+    assert not traceability.commit_references(load_project(tmp_path)).passed
