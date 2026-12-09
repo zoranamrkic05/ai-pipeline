@@ -1,0 +1,10 @@
+generic_name,food,level,description,management,source
+Warfarin,Hrana bogata vitaminom K (spanać kelj brokoli),Moderate,Vitamin K smanjuje antikoagulantni efekat varfarina.,Održavati ujednačen unos vitamina K; ne menjati naglo ishranu.,curated-demo (proveriti prema DDInter lek-hrana)
+Warfarin,Alkohol,Moderate,Alkohol može da menja metabolizam varfarina i rizik od krvarenja.,Izbegavati veće količine alkohola.,curated-demo (proveriti prema DDInter lek-hrana)
+Simvastatin,Grejpfrut,Major,Grejpfrut inhibira CYP3A4 i povećava koncentraciju simvastatina.,Izbegavati grejpfrut i sok od grejpfruta.,curated-demo (proveriti prema DDInter lek-hrana)
+Atorvastatin,Grejpfrut,Moderate,Grejpfrut inhibira CYP3A4 i može povećati koncentraciju atorvastatina.,Izbegavati veće količine soka od grejpfruta.,curated-demo (proveriti prema DDInter lek-hrana)
+Amlodipine,Grejpfrut,Minor,Grejpfrut može blago povećati koncentraciju amlodipina.,Umeren unos; pratiti pritisak.,curated-demo (proveriti prema DDInter lek-hrana)
+Metronidazole,Alkohol,Major,Moguća reakcija slična disulfiramu (mučnina povraćanje crvenilo).,Ne piti alkohol tokom terapije i 72h posle.,curated-demo (proveriti prema DDInter lek-hrana)
+Ciprofloxacin,Mlečni proizvodi i kalcijum,Moderate,Kalcijum smanjuje apsorpciju ciprofloksacina.,Uzeti lek 2h pre ili 6h posle mlečnih proizvoda.,curated-demo (proveriti prema DDInter lek-hrana)
+Spironolactone,Hrana bogata kalijumom,Moderate,Rizik od hiperkalemije.,Izbegavati suplemente kalijuma i zamene za so.,curated-demo (proveriti prema DDInter lek-hrana)
+Metformin,Alkohol,Moderate,Povećan rizik od laktatne acidoze.,Izbegavati prekomeran unos alkohola.,curated-demo (proveriti prema DDInter lek-hrana)

@@ -1,0 +1,8 @@
+DDInterID_A,Drug_A,DDInterID_B,Drug_B,Level
+TST001,Alphazol,TST002,Betacor,Major
+TST003,Gammadin,TST001,Alphazol,Moderate
+TST002,Betacor,TST004,Deltamin,Minor
+TST004,Deltamin,TST005,Epsilor,Unknown
+TST005,Epsilor,TST006,Zetavir,Moderate
+TST006,Zetavir,TST005,Epsilor,Major
+TST007,Etafen,TST008,Thetamol,Minor
