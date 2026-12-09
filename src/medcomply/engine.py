@@ -4,7 +4,7 @@ Pravila (vidi docs/PLAN.md §3):
 - kontrola van klase bezbednosti projekta → NOT_APPLICABLE;
 - attestation → ATTESTED ako postoji potvrda, inače NEEDS_ATTESTATION;
 - automated/evidence bez implementirane provere → NOT_VERIFIED (nikad PASS);
-- provera koja baci izuzetak → ERROR (nikad PASS);
+- provera koja baci izuzetak → ERROR (nikad PASS); NotVerified → NOT_VERIFIED sa razlogom;
 - evidence: i kada artefakt postoji, sadržaj potvrđuje čovek → bez potvrde NEEDS_ATTESTATION.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from .models import ControlResult, OK_STATUSES, Profile, Status, Verification
+from .models import ControlResult, NotVerified, OK_STATUSES, Profile, Status, Verification
 from .profiles import load_profile
 from .project import Project
 from .registry import CheckFn, get_check, load_builtin_checks
@@ -70,6 +70,8 @@ def _evaluate_control(project, control, lookup) -> ControlResult:
                              [f"Provera '{control.check}' još nije implementirana"])
     try:
         outcome = fn(project)
+    except NotVerified as e:
+        return ControlResult(control, Status.NOT_VERIFIED, [str(e)])
     except Exception as e:  # noqa: BLE001 – greška se prijavljuje kao ERROR, ne guta se
         return ControlResult(control, Status.ERROR, [f"{type(e).__name__}: {e}"])
 

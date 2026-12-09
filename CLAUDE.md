@@ -13,12 +13,18 @@ i pravi dokaze za reviziju. Aplikacija „Bezbedan recept“ (interakcije lekova
 
 ```
 python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev]" -e "examples/bezbedan-recept[dev]"   # Linux/macOS: .venv/bin/python
+.venv/Scripts/python -m pip install -e ".[dev,review]" -e "examples/bezbedan-recept[dev]"   # Linux/macOS: .venv/bin/python
 cd examples/bezbedan-recept && ../../.venv/Scripts/python scripts/import_ddinter.py && cd ../..
 .venv/Scripts/python -m pytest -q                    # testovi frameworka + primera; svi moraju proći
+.venv/Scripts/medcomply check examples/bezbedan-recept --html build/report.html   # izveštaj + traceability matrica
+.venv/Scripts/medcomply lock examples/bezbedan-recept      # posle izmene zavisnosti primera (SBOM, requirements.lock)
+.venv/Scripts/medcomply review examples/bezbedan-recept --base origin/main   # Claude review (traži ANTHROPIC_API_KEY)
 .venv/Scripts/medcomply check examples/bezbedan-recept     # izveštaj usklađenosti za primer
 cd examples/bezbedan-recept && ../../.venv/Scripts/uvicorn bezbedan_recept.api:app --reload   # ekran za lekara: http://127.0.0.1:8000
 ```
+
+Redosled je bitan: prvo testovi (pišu `build/test_results.json` za trenutni commit), pa `medcomply check`.
+Review agent se u CI-ju pokreće na svakom PR-u; za to repo mora imati secret `ANTHROPIC_API_KEY`.
 
 `build/` nije u git-u: posle kloniranja ili izmene podataka primera ponovo pokreni uvoz.
 
@@ -45,17 +51,23 @@ Hook koristi `.venv` iz korena repoa, pa venv mora postojati (koraci iznad).
 - `src/medcomply/` – framework:
   - `profiles/*.yaml` – kontrole po regulativi (id, član standarda, ozbiljnost, način provere, ID provere);
   - `models.py`, `profiles.py`, `project.py`, `registry.py`, `engine.py`, `report.py`, `cli.py`;
-  - `checks/` – implementacije provera, registrovane pod ID-jem iz profila.
+  - `evidence.py` – čitanje dokaza (zahtevi, oznake, rezultati testova, rizici, git);
+  - `checks/` – implementacije provera, registrovane pod ID-jem iz profila; `mapped.py` povezuje
+    kontrole sa testovima zahteva (`settings.control_evidence`) i dokumentima (`settings.documents`);
+  - `reviewer/` – Claude review agent (neuronski deo; savetuje, ne odlučuje);
+  - `hooks.py` – pre-commit provere; `lock.py` – SBOM za Python projekte.
 - `tests/` – testovi frameworka.
 - `examples/bezbedan-recept/` – primer aplikacije:
   - `compliance.yaml` – koje profile primer koristi, klasa bezbednosti, putanje;
-  - `requirements.md` – zahtevi REQ-01 … REQ-08 (izvor istine za ponašanje aplikacije);
+  - `requirements.md` – zahtevi (izvor istine za ponašanje aplikacije); `risks.md` – ISO 14971;
+  - `docs/` – plan razvoja, arhitektura, DPIA, …; `CHANGELOG.md` (poznate anomalije); `requirements.lock`;
   - `src/bezbedan_recept/`, `tests/` (ivični slučajevi + 550 golden parova iz DDInter-a), `data/`, `scripts/`.
 
 ## Pravila za kod (obavezno)
 
 Framework:
-1. **Nikad „usklađeno“ bez dokaza.** Neimplementirana ili nepokrenuta provera → `NOT_VERIFIED`;
+1. **Nikad „usklađeno“ bez dokaza.** Neimplementirana ili nepokrenuta provera → `NOT_VERIFIED`
+   (provera koja nema kontekst baca `NotVerified` sa razlogom);
    greška u proveri → `ERROR` (nikad prolaz); organizaciona obaveza → `NEEDS_ATTESTATION` dok čovek
    ne potvrdi u `compliance/attestations.yaml`. Ne uvoditi status tipa „COMPLIANT“.
 2. **Svaka kontrola navodi tačan član standarda** (`clause`). Ne izmišljaj članove; ako nisi siguran, napiši to u PR-u.
@@ -86,10 +98,12 @@ Za sve:
 
 ## Status (9.12.)
 
-Gotovo: primer aplikacije (REQ-01 … REQ-08, 40 testova, 550 golden parova) u `examples/`; kostur
-frameworka (engine, statusi, potvrde, CLI, JSON izveštaj); 7 profila sa 78 kontrola; 22 testa frameworka.
-Nijedna provera još nije implementirana – zato je izveštaj za primer sav „NIJE PROVERENO“ / „POTREBNA POTVRDA“.
-Sledeće: implementacija provera (pre-commit, traceability), CI, review agent, demo (PLAN.md §7).
+Gotovo: framework sa 7 profila (78 kontrola) i provere za traceability, testove, rizik, zaštitu podataka,
+SOUP, dokumente, release i review; pre-commit hook; CI sa gate-om i paketom dokaza; Claude review agent.
+Izveštaj za primer: 29 PROŠLO, 19 POTREBNA POTVRDA, 11 NIJE PROVERENO, 0 PALO.
+U toku: ekran za lekara (`feature/doctor-ui`, REQ-09 … REQ-11). Posle merge-a povezati u `settings.control_evidence`:
+`security.access_control_tested: [REQ-10]`, `audit.exportable: [REQ-11]`, `audit.immutable: [REQ-11]`.
+Sledeće: demo PR sa greškom, prezentacija (PLAN.md §7).
 
 ## Napomene
 

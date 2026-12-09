@@ -142,12 +142,14 @@ GDPR čl. 32 (podaci pacijenata), IEC 62304 8.2.4 (traceability izmene).
 |---|---|---|
 | 1 | Aplikacija u `examples/bezbedan-recept/`, kostur frameworka, `compliance.yaml` | ✅ |
 | 2 | Profili sa kontrolama (iec62304, iso14971, gdpr, hipaa, fda-part11, ai-sdlc, eu-ai-act) | ✅ 78 kontrola |
-| 3 | Pre-commit provere: tajne, podaci o pacijentima, `.gitignore`, REQ u commitu | ⏳ |
+| 3 | Pre-commit provere: tajne, podaci o pacijentima, `.gitignore`, REQ u commitu | ✅ |
 | 4 | Traceability provere i matrica (koristi `build/test_results.json` primera) | ✅ grana `feature/traceability-risk` |
-| 5 | GitHub Actions CI + gate + izveštaj | ⏳ |
-| 6 | Claude review agent (`claude-opus-5-5`, anthropic SDK) | ⏳ |
+| 5 | GitHub Actions CI + gate + izveštaj | ✅ (HTML izveštaj, artefakt, `pipefail`) |
+| 6 | Claude review agent (`claude-opus-5-5`, anthropic SDK) | ✅ `medcomply review`, guard rail za lične podatke |
 | 7 | Risk fajl za primer (opasnost → mera → REQ) | ✅ `examples/bezbedan-recept/risks.md` |
 | 8 | Demo PR sa greškom + prezentacija | ⏳ |
+| 9 | Preostale provere: dokumenti, SOUP (lock + pip-audit), konfiguracija, release, `control_evidence`, odobrenja PR-a | ✅ |
+| 10 | Ekran za lekara (FastAPI + statični frontend, REQ-09 … REQ-11) | 🟡 `feature/doctor-ui` |
 
 Kako se dodaje provera: napravi modul u `src/medcomply/checks/`, funkciju označi sa
 `@register("<check ID iz profila>")`, vrati `CheckOutcome(passed, details, evidence)` i dodaj test.

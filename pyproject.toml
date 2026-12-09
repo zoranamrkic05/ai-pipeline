@@ -9,10 +9,11 @@ description = "Pipeline koji proverava da li medicinski softver ispunjava regula
 requires-python = ">=3.11"
 dependencies = [
     "pyyaml>=6",
+    "packaging>=23",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pip-audit>=2.7"]
 review = ["anthropic>=1.0"]
 
 [project.scripts]
