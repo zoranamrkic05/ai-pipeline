@@ -1,0 +1,78 @@
+profile:
+  id: ai-sdlc
+  name: "AI SDLC – Razvoj medicinskog softvera uz AI asistente"
+  source: >
+    Interni profil dobre prakse (nije zakon). Izveden iz: IEC 62304 (5.5, 8.2.4), 21 CFR Part 11 §11.10(e),
+    EU AI Act čl. 12 i 14 (beleženje i ljudski nadzor), FDA/MHRA/Health Canada Good Machine Learning Practice (2021).
+  scope: >
+    Kada kod piše AI, mora se znati koji model je napisao koji deo, kada, ko ga je pregledao i odobrio,
+    i da AI alati nisu videli podatke pacijenata. Traceability od prvog commita.
+
+controls:
+  - id: AISDLC-PROVENANCE
+    clause: "IEC 62304 8.2.4; Part 11 §11.10(e)"
+    title: "Poreklo AI koda je zabeleženo"
+    description: >
+      Svaki commit u kome je učestvovao AI to navodi (npr. trailer „Co-Authored-By: <model>“),
+      sa modelom i verzijom; istorija pokazuje šta je napisao AI, a šta čovek.
+    severity: major
+    verification: automated
+    check: ai.provenance
+
+  - id: AISDLC-HUMAN-APPROVAL
+    clause: "EU AI Act čl. 14 (analogno); IEC 62304 5.5.3"
+    title: "AI kod ne ulazi u glavnu granu bez odobrenja čoveka"
+    description: >
+      Pull request sa AI kodom odobrava imenovana osoba koja nije autor; direktan push u glavnu granu nije dozvoljen.
+    severity: critical
+    verification: automated
+    check: review.human_approval
+
+  - id: AISDLC-TRACE-FROM-FIRST-COMMIT
+    clause: "IEC 62304 5.1.1, 8.2.4"
+    title: "Traceability od prvog commita"
+    description: >
+      Od prvog commita svaka izmena je vezana za zahtev; nema „prvo kod, pa dokumentacija“.
+    severity: critical
+    verification: automated
+    check: trace.commit_references
+
+  - id: AISDLC-REVIEW-RECORDED
+    clause: "EU AI Act čl. 12 (analogno)"
+    title: "Nalazi AI review agenta su zabeleženi"
+    description: >
+      Za svaki PR čuva se nalaz review agenta (model, verzija, checklist, nalazi) i odluka čoveka o njima.
+      Agent savetuje; ne odobrava sam.
+    severity: major
+    verification: automated
+    check: ai.review_recorded
+
+  - id: AISDLC-NO-PATIENT-DATA-TO-AI
+    clause: "GDPR čl. 28, 44; HIPAA §164.502(e)"
+    title: "AI alatima se ne šalju podaci pacijenata"
+    description: >
+      Ni AI asistent u razvoju ni AI agent u pipeline-u ne dobijaju prave podatke pacijenata
+      (samo kod i izmišljene/anonimizovane test podatke).
+    severity: critical
+    verification: automated
+    check: privacy.no_personal_data_to_external_ai
+
+  - id: AISDLC-SYMBOLIC-GATE
+    clause: "ISO 14971 7.2; IEC 62304 5.7"
+    title: "Odluku o spajanju donose deterministične provere i čovek"
+    description: >
+      Neurosimbolički pristup: AI (neuronski deo) predlaže i pregleda, a merge blokiraju deterministične
+      provere (testovi, golden testovi prema bazi znanja, pravila) – ne mišljenje modela.
+    severity: critical
+    verification: automated
+    check: knowledge.golden_tests
+
+  - id: AISDLC-PROJECT-RULES
+    clause: "IEC 62304 5.1.4 (standardi i metode razvoja)"
+    title: "Pravila za AI asistenta su zapisana u repou"
+    description: >
+      Postoji fajl sa pravilima koja AI asistent mora da poštuje (npr. CLAUDE.md): bezbednosna pravila
+      domena, zabrana tajni i podataka pacijenata, obavezne oznake zahteva.
+    severity: minor
+    verification: evidence
+    check: ai.project_rules

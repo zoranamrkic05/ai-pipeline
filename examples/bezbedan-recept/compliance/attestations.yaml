@@ -1,0 +1,10 @@
+# Ljudske potvrde za kontrole koje mašina ne može da proveri (organizacione i pravne obaveze)
+# i za sadržaj dokumenata kod 'evidence' kontrola. Potvrda bez imena, uloge, datuma ili izjave
+# je greška. Primer:
+#
+# - control: GDPR-6-9-LEGAL-BASIS
+#   by: "Ime Prezime"
+#   role: "Lice za zaštitu podataka"
+#   date: 2026-12-10
+#   statement: "Obrada se zasniva na čl. 9(2)(h) GDPR – pružanje zdravstvene zaštite."
+[]

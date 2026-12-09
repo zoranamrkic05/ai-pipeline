@@ -1,0 +1,188 @@
+profile:
+  id: gdpr
+  name: "GDPR – Opšta uredba o zaštiti podataka (EU) / ZZPL (Srbija)"
+  source: "Uredba (EU) 2016/679; Zakon o zaštiti podataka o ličnosti (Sl. glasnik RS 87/2018)"
+  scope: >
+    Obrada podataka o ličnosti; zdravstveni podaci su posebna kategorija (čl. 9). Velik deo GDPR-a je
+    organizacioni i pravni – takve kontrole traže potvrdu odgovorne osobe. Framework proverava
+    tehnički deo i postojanje dokumenata.
+
+controls:
+  # --- tehničke kontrole (automatski) ---------------------------------------------------------
+  - id: GDPR-32-NO-SECRETS
+    clause: "čl. 5(1)(f), čl. 32"
+    title: "U repou nema tajni (ključevi, lozinke, tokeni)"
+    description: >
+      Kod, konfiguracija i istorija commita ne sadrže API ključeve, lozinke, privatne ključeve ni connection stringove.
+    severity: critical
+    verification: automated
+    check: security.no_secrets
+
+  - id: GDPR-32-GITIGNORE
+    clause: "čl. 25, čl. 32"
+    title: ".gitignore isključuje osetljive fajlove"
+    description: >
+      Obavezni unosi: .env*, *.pem, *.key, credentials*, baze sa pravim podacima (*.db, *.sqlite),
+      logs/, izvozi i folderi sa podacima pacijenata, build/, virtuelna okruženja.
+    severity: major
+    verification: automated
+    check: security.gitignore
+
+  - id: GDPR-9-NO-PATIENT-DATA-IN-REPO
+    clause: "čl. 9, čl. 25, čl. 32"
+    title: "U repou i test podacima nema podataka o pacijentima"
+    description: >
+      Nema JMBG-a, LBO-a, brojeva zdravstvenih knjižica, imena uz dijagnozu, adresa, telefona ni e-mail
+      adresa pravih osoba. Test podaci su izmišljeni ili anonimizovani.
+    severity: critical
+    verification: automated
+    check: privacy.no_personal_data_in_repo
+
+  - id: GDPR-25-NO-PATIENT-DATA-IN-LOGS
+    clause: "čl. 25(2)"
+    title: "Logovi ne beleže podatke o pacijentima"
+    description: >
+      Aplikacioni logovi i poruke o greškama ne sadrže identifikatore pacijenata (privatnost kao podrazumevano podešavanje).
+    severity: major
+    verification: automated
+    check: privacy.no_personal_data_in_logs
+
+  - id: GDPR-44-NO-EXTERNAL-AI
+    clause: "čl. 28, čl. 44–49"
+    title: "Guard rail: podaci pacijenata ne idu u spoljni AI/servis van EU"
+    description: >
+      Kod ne šalje podatke o pacijentima spoljnim AI API-jima ni servisima van EU/EEA bez pravnog osnova
+      za prenos. Pozivi spoljnih servisa sa poljima koja nose lične podatke se blokiraju.
+    severity: critical
+    verification: automated
+    check: privacy.no_personal_data_to_external_ai
+
+  - id: GDPR-28-EXTERNAL-SERVICES
+    clause: "čl. 28"
+    title: "Spisak spoljnih servisa (obrađivača) je poznat"
+    description: >
+      Framework izvlači sve spoljne servise koje kod poziva; za svaki mora postojati ugovor o obradi (DPA),
+      što potvrđuje odgovorna osoba.
+    severity: major
+    verification: evidence
+    check: privacy.external_services
+
+  - id: GDPR-5E-RETENTION
+    clause: "čl. 5(1)(e)"
+    title: "Rok čuvanja je definisan i brisanje radi"
+    description: >
+      Rok čuvanja je podešen, a test proverava da se podaci posle roka brišu ili anonimizuju
+      (uz zakonske rokove čuvanja medicinske dokumentacije).
+    severity: major
+    verification: automated
+    check: privacy.retention
+
+  - id: GDPR-15-20-SUBJECT-RIGHTS
+    clause: "čl. 15–20"
+    title: "Prava lica su podržana (uvid, ispravka, brisanje, izvoz)"
+    description: >
+      Funkcije postoje i imaju testove. Brisanje važi uz ograničenja iz čl. 17(3) (zakonska obaveza čuvanja).
+    severity: major
+    verification: automated
+    check: privacy.subject_rights
+
+  - id: GDPR-22-HUMAN-DECISION
+    clause: "čl. 22"
+    title: "Konačnu odluku donosi čovek"
+    description: >
+      Softver daje preporuku; odluka sa značajnim posledicama po pacijenta nije isključivo automatska.
+      Test proverava da odluka zahteva radnju i identitet korisnika.
+    severity: critical
+    verification: automated
+    check: oversight.human_final_decision
+
+  - id: GDPR-32-ACCESS-CONTROL
+    clause: "čl. 32(1)(b)"
+    title: "Kontrola pristupa je testirana"
+    description: >
+      Korisnik bez ovlašćenja ne može da vidi ni menja podatke; to dokazuju testovi.
+    severity: major
+    verification: automated
+    check: security.access_control_tested
+
+  - id: GDPR-5-2-AUDIT
+    clause: "čl. 5(2), čl. 30"
+    title: "Obrada se beleži (odgovornost)"
+    description: >
+      Svaka radnja nad podacima beleži ko, kada i šta; test to proverava.
+    severity: major
+    verification: automated
+    check: audit.trail_tested
+
+  - id: GDPR-32-ENCRYPTION
+    clause: "čl. 32(1)(a)"
+    title: "Enkripcija i pseudonimizacija su predviđene"
+    description: >
+      Konfiguracija predviđa enkripciju u prenosu (TLS) i u mirovanju; sadržaj potvrđuje odgovorna osoba.
+    severity: major
+    verification: evidence
+    check: security.encryption_config
+
+  # --- dokumenti (postojanje proverava mašina, sadržaj čovek) --------------------------------
+  - id: GDPR-5C-DATA-INVENTORY
+    clause: "čl. 5(1)(c)"
+    title: "Popis podataka o ličnosti (minimizacija)"
+    description: >
+      Dokumentovano je koja lična polja se obrađuju i zašto; nova polja u šemi bez opravdanja se prijavljuju.
+    severity: major
+    verification: evidence
+    check: privacy.data_inventory
+
+  - id: GDPR-12-PRIVACY-NOTICE
+    clause: "čl. 12–14"
+    title: "Obaveštenje o privatnosti postoji"
+    description: "Pacijent zna ko, šta, zašto i koliko dugo obrađuje i koja su njegova prava."
+    severity: minor
+    verification: evidence
+    check: docs.privacy_notice
+
+  - id: GDPR-30-RECORDS
+    clause: "čl. 30"
+    title: "Evidencija radnji obrade postoji"
+    description: "Svrhe, kategorije podataka i primalaca, rokovi i mere zaštite."
+    severity: major
+    verification: evidence
+    check: docs.records_of_processing
+
+  - id: GDPR-33-BREACH
+    clause: "čl. 33–34"
+    title: "Procedura za povredu podataka postoji"
+    description: "Prijava nadzornom organu u roku od 72 h; log omogućava da se utvrdi obim povrede."
+    severity: major
+    verification: evidence
+    check: docs.breach_procedure
+
+  - id: GDPR-35-DPIA
+    clause: "čl. 35"
+    title: "Procena uticaja na zaštitu podataka (DPIA)"
+    description: "Obavezna za obradu zdravstvenih podataka u većem obimu."
+    severity: major
+    verification: evidence
+    check: docs.dpia
+
+  # --- organizacione i pravne obaveze (samo potvrda) -----------------------------------------
+  - id: GDPR-6-9-LEGAL-BASIS
+    clause: "čl. 6, čl. 9(2)(h)"
+    title: "Pravni osnov obrade je utvrđen"
+    description: "Za zdravstvene podatke najčešće izuzetak čl. 9(2)(h) – zdravstvena zaštita."
+    severity: critical
+    verification: attestation
+
+  - id: GDPR-28-DPA
+    clause: "čl. 28"
+    title: "Ugovori sa obrađivačima (DPA) su potpisani"
+    description: "Za svaki spoljni servis sa spiska GDPR-28-EXTERNAL-SERVICES."
+    severity: major
+    verification: attestation
+
+  - id: GDPR-37-DPO
+    clause: "čl. 37–39"
+    title: "Lice za zaštitu podataka (DPO) je određeno"
+    description: "Obavezno za zdravstvene ustanove koje obrađuju posebne kategorije podataka u većem obimu."
+    severity: major
+    verification: attestation

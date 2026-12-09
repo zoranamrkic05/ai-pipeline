@@ -1,0 +1,76 @@
+profile:
+  id: fda-part11
+  name: "21 CFR Part 11 – Elektronski zapisi i elektronski potpisi (FDA)"
+  source: "21 CFR Part 11"
+  scope: >
+    Zapisi koje sistem pravi i čuva u elektronskom obliku (rezultati provera, odobrenja, audit log)
+    moraju biti pouzdani, zaštićeni i sledljivi.
+
+controls:
+  - id: P11-10A-VALIDATION
+    clause: "§11.10(a)"
+    title: "Sistem je validiran"
+    description: >
+      Dokaz tačnosti i pouzdanosti: testovi prolaze, a ponašanje je provereno prema izvoru istine.
+    severity: critical
+    verification: automated
+    check: tests.passing
+
+  - id: P11-10B-COPIES
+    clause: "§11.10(b)"
+    title: "Zapisi se mogu izvesti u čitljivom obliku"
+    description: "Izveštaj i audit log se mogu izvesti (npr. JSON/PDF) za inspekciju."
+    severity: minor
+    verification: evidence
+    check: audit.exportable
+
+  - id: P11-10D-ACCESS
+    clause: "§11.10(d), §11.10(g)"
+    title: "Pristup sistemu je ograničen na ovlašćene osobe"
+    description: "Provere ovlašćenja za radnje (npr. izdavanje recepta, odobravanje izmene)."
+    severity: major
+    verification: automated
+    check: security.access_control_tested
+
+  - id: P11-10E-AUDIT-TRAIL
+    clause: "§11.10(e)"
+    title: "Audit trail sa vremenom, bez brisanja prethodnih zapisa"
+    description: >
+      Bezbedan, računarski generisan zapis sa vremenom ko je i kada napravio, izmenio ili obrisao zapis;
+      izmena ne briše prethodnu vrednost.
+    severity: critical
+    verification: automated
+    check: audit.trail_tested
+
+  - id: P11-10E-IMMUTABLE
+    clause: "§11.10(c), §11.10(e)"
+    title: "Zapisi su zaštićeni od izmene"
+    description: "Audit log je samo za dodavanje (append-only); izmena ili brisanje se otkriva."
+    severity: major
+    verification: automated
+    check: audit.immutable
+
+  - id: P11-10E-CHANGE-HISTORY
+    clause: "§11.10(e), §11.10(k)"
+    title: "Istorija izmena softvera i dokumentacije"
+    description: "Svaka izmena koda i dokumentacije ima autora, vreme i razlog (vezu na zahtev)."
+    severity: major
+    verification: automated
+    check: trace.commit_references
+
+  - id: P11-50-SIGNATURES
+    clause: "§11.50, §11.70"
+    title: "Odobrenja nose ime, vreme i značenje potpisa"
+    description: >
+      Ljudska odobrenja (merge, release, potvrde kontrola) sadrže ime potpisnika, datum i značenje
+      (npr. „pregledao“, „odobrio“) i vezana su za zapis koji potpisuju.
+    severity: major
+    verification: automated
+    check: review.human_approval
+
+  - id: P11-10I-TRAINING
+    clause: "§11.10(i)"
+    title: "Osobe koje razvijaju i koriste sistem su obučene"
+    description: "Dokumentovana obuka i kvalifikacija."
+    severity: minor
+    verification: attestation

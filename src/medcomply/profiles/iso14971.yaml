@@ -1,0 +1,80 @@
+profile:
+  id: iso14971
+  name: "ISO 14971 – Primena upravljanja rizikom na medicinska sredstva"
+  source: "ISO 14971:2019"
+  scope: >
+    Identifikacija opasnosti, procena rizika, mere kontrole i verifikacija njihove efikasnosti
+    kroz ceo životni ciklus. Framework proverava softverski deo; ukupnu procenu rade ljudi.
+
+controls:
+  - id: ISO14971-4.4-PLAN
+    clause: "4.4"
+    title: "Plan upravljanja rizikom postoji"
+    description: >
+      Obuhvat, odgovornosti, kriterijumi prihvatljivosti rizika i aktivnosti verifikacije.
+    severity: major
+    verification: evidence
+    check: risk.plan
+
+  - id: ISO14971-5.4-HAZARDS
+    clause: "5.4, 5.5"
+    title: "Opasnosti su identifikovane i rizik procenjen"
+    description: >
+      Svaka opasnost ima opis, ozbiljnost i verovatnoću i vezana je za zahtev (npr. propuštena
+      interakcija → ozbiljna povreda → REQ-04).
+    severity: critical
+    verification: automated
+    check: risk.hazards_identified
+
+  - id: ISO14971-7.1-CONTROLS
+    clause: "7.1"
+    title: "Svaka neprihvatljiva opasnost ima meru kontrole"
+    description: >
+      Mera kontrole je zahtev u katalogu (dizajn, zaštitna mera ili informacija za korisnika).
+    severity: critical
+    verification: automated
+    check: risk.controls_defined
+
+  - id: ISO14971-7.2-VERIFIED
+    clause: "7.2"
+    title: "Mere kontrole rizika su implementirane i verifikovane"
+    description: >
+      Za svaku meru postoji test koji prolazi; mera bez prolaznog testa nije dokazana.
+    severity: critical
+    verification: automated
+    check: risk.controls_verified
+
+  - id: ISO14971-7.2-KNOWLEDGE
+    clause: "7.2"
+    title: "Ponašanje je provereno prema bazi znanja (izvor istine)"
+    description: >
+      Golden testovi čija očekivanja dolaze direktno iz priznatog izvora (npr. DDInter), a ne iz koda
+      aplikacije. Nedostatak podataka za golden testove u CI-ju je pad, ne preskakanje.
+    severity: critical
+    verification: automated
+    check: knowledge.golden_tests
+
+  - id: ISO14971-8-RESIDUAL
+    clause: "7.4, 8"
+    title: "Ukupni preostali rizik je ocenjen kao prihvatljiv"
+    description: >
+      Odgovorna osoba ocenjuje preostali rizik i odnos koristi i rizika.
+    severity: major
+    verification: attestation
+
+  - id: ISO14971-9-REVIEW
+    clause: "9"
+    title: "Pregled upravljanja rizikom pre puštanja u rad"
+    description: >
+      Potvrda da je plan sproveden, da je preostali rizik prihvatljiv i da postoje metode za praćenje posle puštanja.
+    severity: major
+    verification: attestation
+
+  - id: ISO14971-10-POSTMARKET
+    clause: "10"
+    title: "Informacije iz upotrebe se prikupljaju i ocenjuju"
+    description: >
+      Postoji proces prikupljanja prijava i podataka iz upotrebe i njihovog uticaja na procenu rizika.
+    severity: minor
+    verification: evidence
+    check: docs.postmarket

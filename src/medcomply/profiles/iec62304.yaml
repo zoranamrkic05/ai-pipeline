@@ -1,0 +1,158 @@
+profile:
+  id: iec62304
+  name: "IEC 62304 – Softver medicinskih sredstava: procesi životnog ciklusa"
+  source: "IEC 62304:2006 + A1:2015"
+  scope: >
+    Procesi razvoja, održavanja, upravljanja konfiguracijom i rešavanja problema za softver
+    medicinskih sredstava. Zahtevi zavise od klase bezbednosti softvera (A, B, C).
+
+controls:
+  - id: IEC62304-4.3-CLASS
+    clause: "4.3"
+    title: "Klasa bezbednosti softvera je određena"
+    description: >
+      Projekat ima dokumentovanu klasu bezbednosti (A – nema povrede, B – moguća povreda koja nije
+      ozbiljna, C – moguća smrt ili ozbiljna povreda) sa obrazloženjem.
+    severity: critical
+    verification: automated
+    check: project.safety_class
+
+  - id: IEC62304-5.1-PLAN
+    clause: "5.1"
+    title: "Plan razvoja softvera postoji"
+    description: >
+      Plan razvoja opisuje procese, isporučevine, traceability između zahteva, testova i mera
+      kontrole rizika, upravljanje konfiguracijom i rešavanje problema.
+    severity: major
+    verification: evidence
+    check: docs.development_plan
+
+  - id: IEC62304-5.2-REQ
+    clause: "5.2"
+    title: "Softverski zahtevi su dokumentovani i jednoznačno označeni"
+    description: >
+      Svaki zahtev ima jedinstven ID i kriterijum prihvatanja koji se može testirati.
+    severity: critical
+    verification: automated
+    check: requirements.documented
+
+  - id: IEC62304-5.1.1-TRACE-REQ-TEST
+    clause: "5.1.1, 5.7.4"
+    title: "Svaki zahtev ima bar jedan test"
+    description: >
+      Traceability zahtev → test: zahtev bez testa nije verifikovan.
+    severity: critical
+    verification: automated
+    check: trace.requirement_has_test
+
+  - id: IEC62304-5.7-TRACE-TEST-REQ
+    clause: "5.7.1"
+    title: "Svaki test je vezan za zahtev"
+    description: >
+      Test bez ID-ja zahteva ne doprinosi dokazu i ukazuje na nedokumentovano ponašanje.
+    severity: minor
+    verification: automated
+    check: trace.test_has_requirement
+
+  - id: IEC62304-5.5-CODE-TAGGED
+    clause: "5.5.1"
+    title: "Kod koji implementira zahtev je označen ID-jem zahteva"
+    description: >
+      Traceability zahtev → kod. Prijavljuje se i zahtev bez koda i ID u kodu koji ne postoji u katalogu.
+    severity: major
+    verification: automated
+    check: trace.code_tagged
+
+  - id: IEC62304-5.3-ARCH
+    clause: "5.3"
+    title: "Arhitektura softvera je dokumentovana"
+    description: >
+      Opis komponenti, interfejsa i odvojenih delova koji utiču na bezbednost, uključujući SOUP.
+    severity: major
+    verification: evidence
+    check: docs.architecture
+    safety_classes: [B, C]
+
+  - id: IEC62304-5.5.4-REVIEW
+    clause: "5.5.3, 5.5.4"
+    title: "Svaka izmena koda je pregledana pre spajanja"
+    description: >
+      Kriterijumi prihvatanja jedinica uključuju pregled koda; za klasu C i dodatne kriterijume
+      (greške, inicijalizacija, tok podataka). Izmena ne ulazi u glavnu granu bez odobrenja čoveka.
+    severity: critical
+    verification: automated
+    check: review.human_approval
+    safety_classes: [B, C]
+
+  - id: IEC62304-5.7-TESTS-PASS
+    clause: "5.6, 5.7"
+    title: "Integracioni i sistemski testovi prolaze za svaku izmenu"
+    description: >
+      Testovi se izvršavaju automatski (CI) i svi prolaze; preskočen test nije prolaz.
+    severity: critical
+    verification: automated
+    check: tests.passing
+
+  - id: IEC62304-5.7.5-RECORDS
+    clause: "5.7.5"
+    title: "Zapisi testova su sačuvani"
+    description: >
+      Za svako izvršavanje: rezultat (prošao/pao), verzija softvera i podataka, datum i ko je pokrenuo.
+    severity: major
+    verification: automated
+    check: tests.records
+
+  - id: IEC62304-5.8-RELEASE
+    clause: "5.8"
+    title: "Puštanje u rad je dokumentovano"
+    description: >
+      Verzija je označena, poznate preostale anomalije su dokumentovane i ocenjene, a paket dokaza je arhiviran.
+    severity: major
+    verification: evidence
+    check: release.versioned
+
+  - id: IEC62304-8.1-CONFIG
+    clause: "8.1.1, 8.2"
+    title: "Konfiguracija je pod kontrolom verzija"
+    description: >
+      Kod, podaci, konfiguracija i zavisnosti su u sistemu za verzije; build je ponovljiv (fiksirane verzije).
+    severity: major
+    verification: automated
+    check: config.version_control
+
+  - id: IEC62304-8.2.4-CHANGE-TRACE
+    clause: "8.2.4"
+    title: "Svaka izmena je vezana za zahtev ili prijavu problema"
+    description: >
+      Commit poruka navodi ID zahteva ili problema; time se zna zašto je izmena urađena, ko i kada.
+    severity: critical
+    verification: automated
+    check: trace.commit_references
+
+  - id: IEC62304-8.1.2-SOUP
+    clause: "8.1.2"
+    title: "SOUP (spoljne biblioteke) su identifikovane"
+    description: >
+      Za svaku zavisnost: naziv, proizvođač i tačna verzija (SBOM).
+    severity: major
+    verification: automated
+    check: soup.inventory
+
+  - id: IEC62304-7.1.3-SOUP-ANOMALIES
+    clause: "7.1.3"
+    title: "Poznate ranjivosti i anomalije SOUP-a su proverene"
+    description: >
+      Zavisnosti se proveravaju prema javnim listama ranjivosti; nalazi se ocenjuju.
+    severity: major
+    verification: automated
+    check: soup.vulnerabilities
+    safety_classes: [B, C]
+
+  - id: IEC62304-9-PROBLEMS
+    clause: "9"
+    title: "Postoji proces rešavanja problema"
+    description: >
+      Prijave problema se beleže, istražuju, ocenjuju po uticaju na bezbednost i prate do rešenja.
+    severity: minor
+    verification: evidence
+    check: docs.problem_resolution

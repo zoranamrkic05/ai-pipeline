@@ -1,0 +1,65 @@
+profile:
+  id: eu-ai-act
+  name: "EU AI Act – Visokorizični AI sistemi"
+  source: "Uredba (EU) 2024/1689, poglavlje III, odeljak 2 (čl. 9–15)"
+  scope: >
+    Samo za proizvode koji SADRŽE AI sistem (npr. ML model koji predlaže dijagnozu ili terapiju).
+    AI u medicinskom sredstvu koje podleže MDR-u je visokorizičan (čl. 6(1), Aneks I).
+    Za kod koji AI samo piše tokom razvoja koristi profil ai-sdlc.
+
+controls:
+  - id: AIACT-9-RISK
+    clause: "čl. 9"
+    title: "Sistem upravljanja rizikom za AI"
+    description: "Kontinuiran proces identifikacije i ublažavanja rizika AI sistema; testiranje prema unapred definisanim metrikama."
+    severity: critical
+    verification: evidence
+    check: risk.plan
+
+  - id: AIACT-10-DATA
+    clause: "čl. 10"
+    title: "Upravljanje podacima za treniranje i testiranje"
+    description: "Poreklo, reprezentativnost, provera pristrasnosti i kvalitet skupova podataka su dokumentovani."
+    severity: major
+    verification: evidence
+    check: ai.data_governance
+
+  - id: AIACT-11-TECHDOC
+    clause: "čl. 11, Aneks IV"
+    title: "Tehnička dokumentacija"
+    description: "Opis sistema, namene, arhitekture, podataka, metrika i ograničenja."
+    severity: major
+    verification: evidence
+    check: docs.architecture
+
+  - id: AIACT-12-LOGGING
+    clause: "čl. 12"
+    title: "Automatsko beleženje rada"
+    description: "Sistem beleži događaje (ulaz, izlaz, verzija modela, vreme) radi sledljivosti; test to proverava."
+    severity: critical
+    verification: automated
+    check: audit.trail_tested
+
+  - id: AIACT-13-TRANSPARENCY
+    clause: "čl. 13"
+    title: "Uputstvo i transparentnost za korisnika"
+    description: "Korisnik zna nameru, tačnost, ograničenja i kada ne treba verovati izlazu."
+    severity: major
+    verification: evidence
+    check: docs.instructions_for_use
+
+  - id: AIACT-14-OVERSIGHT
+    clause: "čl. 14"
+    title: "Ljudski nadzor"
+    description: "Čovek može da razume, zanemari ili poništi izlaz sistema; konačna odluka je na čoveku."
+    severity: critical
+    verification: automated
+    check: oversight.human_final_decision
+
+  - id: AIACT-15-ACCURACY
+    clause: "čl. 15"
+    title: "Tačnost, robusnost i sajber bezbednost"
+    description: "Deklarisana tačnost je dokazana testovima prema izvoru istine; sistem je otporan na greške i napade."
+    severity: critical
+    verification: automated
+    check: knowledge.golden_tests

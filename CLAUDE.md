@@ -1,69 +1,77 @@
-# Bezbedan recept – uputstvo za Claude
+# medcomply – uputstvo za Claude
 
-Hakaton projekat (First Aid, izazov 3). Modul za privatne klinike proverava interakcije
-lekova na receptu (lek-lek, kao dodatak i lek-hrana), a razvija se kroz pipeline u kome
-se svaki kod koji AI napiše testira prema DDInter 2.0 bazi. **Žiri ocenjuje pipeline
-(50% ocene)**, a aplikacija je proizvod na kome ga pokazujemo. Rok: 10.12.2026. u 16h.
+Hakaton projekat (First Aid, izazov 3). Rok: 10.12.2026. u 16h. **Žiri ocenjuje pipeline (50% ocene).**
+
+Po odluci mentora (9.12.) proizvod je **framework/pipeline koji proverava da li bilo koji medicinski
+softver ispunjava regulatorne zahteve** (IEC 62304, ISO 14971, GDPR, HIPAA, 21 CFR Part 11, AI SDLC)
+i pravi dokaze za reviziju. Aplikacija „Bezbedan recept“ (interakcije lekova prema DDInter 2.0) je
+**primer** na kome ga pokazujemo.
+
+**Pre rada pročitaj [docs/PLAN.md](docs/PLAN.md)**: izabrane regulative, statusi, arhitektura, demo, redosled zadataka.
 
 ## Pokretanje
 
 ```
 python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev]"      # Linux/macOS: .venv/bin/python
-.venv/Scripts/python scripts/import_ddinter.py       # data/ -> build/ddinter.db (~5 s)
-.venv/Scripts/python -m pytest -q                    # svi testovi moraju proći
+.venv/Scripts/python -m pip install -e ".[dev]" -e "examples/bezbedan-recept[dev]"   # Linux/macOS: .venv/bin/python
+cd examples/bezbedan-recept && ../../.venv/Scripts/python scripts/import_ddinter.py && cd ../..
+.venv/Scripts/python -m pytest -q                    # testovi frameworka + primera; svi moraju proći
+.venv/Scripts/medcomply check examples/bezbedan-recept     # izveštaj usklađenosti za primer
 ```
 
-`build/` nije u git-u: posle kloniranja ili izmene `data/` ponovo pokreni uvoz.
+`build/` nije u git-u: posle kloniranja ili izmene podataka primera ponovo pokreni uvoz.
 
 ## Struktura
 
-- `requirements.md` – katalog kliničkih zahteva REQ-01 … REQ-08 i checklist za review. **Izvor istine za ponašanje.**
-- `data/ddinter/` – sirovi DDInter CSV fajlovi (ATC grupe A, B, D, H, L, P, R, V). Ne menjati ručno.
-- `data/synonyms.csv` – domaći/zaštićeni nazivi → generički naziv iz DDInter-a (npr. Brufen → Ibuprofen).
-- `data/food_interactions.csv` – lek-hrana; zapisi `curated-demo` su ručno napisani i **nisu provereni** prema DDInter-u.
-- `data/DATA_VERSION` – oznaka verzije podataka; baza čuva `oznaka+heš sadržaja CSV-a`.
-- `src/bezbedan_recept/` – `importer` (CSV → SQLite), `repository` (jedini pristup podacima), `normalize` + `name_matching` (prepoznavanje naziva), `interactions` (parovi), `prescription` (provera/izdavanje), `audit`.
-- `scripts/` – `download_ddinter.py`, `import_ddinter.py`, `generate_golden.py`.
-- `tests/test_requirements.py` – ivični slučajevi nad **izmišljenim** lekovima iz `tests/fixtures/` (testira logiku).
-- `tests/test_golden.py` + `tests/golden/golden_pairs.csv` – 550 parova iz pravog DDInter-a (testira medicinsku tačnost).
+- `docs/PLAN.md` – plan projekta, odluke, redosled rada. **Izvor istine za pravac.**
+- `src/medcomply/` – framework:
+  - `profiles/*.yaml` – kontrole po regulativi (id, član standarda, ozbiljnost, način provere, ID provere);
+  - `models.py`, `profiles.py`, `project.py`, `registry.py`, `engine.py`, `report.py`, `cli.py`;
+  - `checks/` – implementacije provera, registrovane pod ID-jem iz profila.
+- `tests/` – testovi frameworka.
+- `examples/bezbedan-recept/` – primer aplikacije:
+  - `compliance.yaml` – koje profile primer koristi, klasa bezbednosti, putanje;
+  - `requirements.md` – zahtevi REQ-01 … REQ-08 (izvor istine za ponašanje aplikacije);
+  - `src/bezbedan_recept/`, `tests/` (ivični slučajevi + 550 golden parova iz DDInter-a), `data/`, `scripts/`.
 
 ## Pravila za kod (obavezno)
 
-1. **Svaka funkcija koja implementira zahtev nosi komentar `# REQ-xx`**, a svaki test marker
-   `@pytest.mark.req("REQ-xx")`. Od toga zavisi traceability matrica.
-2. **Odsustvo podataka nikad nije „bezbedno“.** Nepoznat ili nepotvrđen lek → `NOT_VERIFIED`.
-   Ne uvoditi status tipa „SAFE“. Za poznate lekove bez zapisa piše se „nema zabeležene
-   interakcije u verziji X“.
-3. **Nivo rizika se ne menja.** Doslovno iz baze; `Unknown` nije blag nivo; kod konflikta važi najteži.
-4. **Greške se ne gutaju.** Greška izvora podataka podiže `DataSourceError`; nema
-   `except: return []` niti tihog preskakanja.
-5. **A+B == B+A.** Parovi se čuvaju i traže kanonski (sortirani ID-jevi).
-6. **Približna pretraga služi samo za prepoznavanje naziva**, nikad za proveru interakcija.
-   Približan ili dvosmislen poklop → `NEEDS_CONFIRMATION`, lekar bira.
-7. **Golden očekivanja dolaze iz sirovih CSV fajlova**, nikad iz koda aplikacije
-   (`generate_golden.py` namerno ne importuje paket).
-8. Sav pristup podacima ide kroz `repository.py`, da bi DDInter mogao da se zameni drugom bazom.
-9. Ne menjaj test da bi prošao. Ako test pada, prvo proveri da li je kod pogrešan.
+Framework:
+1. **Nikad „usklađeno“ bez dokaza.** Neimplementirana ili nepokrenuta provera → `NOT_VERIFIED`;
+   greška u proveri → `ERROR` (nikad prolaz); organizaciona obaveza → `NEEDS_ATTESTATION` dok čovek
+   ne potvrdi u `compliance/attestations.yaml`. Ne uvoditi status tipa „COMPLIANT“.
+2. **Svaka kontrola navodi tačan član standarda** (`clause`). Ne izmišljaj članove; ako nisi siguran, napiši to u PR-u.
+3. **Provera se registruje pod ID-jem iz profila** (`@register("security.no_secrets")`); profil i kod moraju da se slažu (test to proverava).
+4. Framework ne zna ništa o konkretnoj aplikaciji – sve specifično ide u `compliance.yaml` projekta.
+5. Ne tvrdimo sertifikaciju ni „medical grade“, nego „spremno za reviziju“ (vidi PLAN.md §1).
+
+Primer aplikacije (važe i dalje):
+6. Svaka funkcija koja implementira zahtev nosi `# REQ-xx`, svaki test `@pytest.mark.req("REQ-xx")`.
+7. Odsustvo podataka nikad nije „bezbedno“ (`NOT_VERIFIED`, bez statusa „SAFE“). Nivo rizika doslovno iz baze; kod konflikta najteži.
+8. Greške se ne gutaju (`DataSourceError`). A+B == B+A (kanonski parovi). Približna pretraga samo za nazive → `NEEDS_CONFIRMATION`.
+9. Golden očekivanja dolaze iz sirovih CSV-ova, nikad iz koda aplikacije. Sav pristup podacima kroz `repository.py`.
+
+Za sve:
+10. Ne menjaj test da bi prošao. Ako test pada, prvo proveri da li je kod pogrešan.
+11. U repo nikad ne idu tajne ni podaci pravih pacijenata (ni u test podacima, logovima, commitima).
+12. Radi u svojoj grani i preko PR-a; commit poruka pominje zadatak/zahtev.
 
 ## Konvencije
 
 - Tekst za korisnika i dokumentacija na srpskom (latinica); identifikatori u kodu na engleskom.
-- Novi lek iz demoa: dodaj ga u `synonyms.csv`, ponovo pokreni uvoz i proveri da se nijedan
-  sinonim ne prijavljuje kao „nije nađen“.
-- Posle izmene `data/ddinter/`: ažuriraj `DATA_VERSION`, pokreni `generate_golden.py`, pa testove.
+- Novi lek u demou: dodaj ga u `examples/bezbedan-recept/data/synonyms.csv` i ponovo pokreni uvoz.
+- Posle izmene DDInter podataka: ažuriraj `DATA_VERSION`, pokreni `generate_golden.py`, pa testove.
 - Lokalno se golden testovi preskaču ako nema `build/ddinter.db`; u CI-ju (`CI` env) to je pad.
+- Claude API (review agent): model `claude-opus-5-5`, paket `anthropic`.
 
 ## Status (9.12.)
 
-Gotovo: zahtevi, uvoz podataka, osnovna logika za REQ-01 … REQ-08, testovi (40, svi prolaze).
-
-Čeka odluku mentora (da li je proizvod samo pipeline ili cela aplikacija), pa još nije rađeno:
-GitHub Actions CI, Claude review agent, traceability izveštaj, API i ekran za lekara,
-demo greška (REQ-04).
+Gotovo: primer aplikacije (REQ-01 … REQ-08, 40 testova, 550 golden parova) u `examples/`; kostur
+frameworka (engine, statusi, potvrde, CLI, JSON izveštaj); 7 profila sa 78 kontrola; 22 testa frameworka.
+Nijedna provera još nije implementirana – zato je izveštaj za primer sav „NIJE PROVERENO“ / „POTREBNA POTVRDA“.
+Sledeće: implementacija provera (pre-commit, traceability), CI, review agent, demo (PLAN.md §7).
 
 ## Napomene
 
-- DDInter licenca je CC BY-NC-SA 4.0 (nekomercijalno): u redu za prototip, za proizvod treba komercijalna baza.
-- Preuzeti fajlovi imaju 160.235 različitih parova i 1.939 lekova (predlog navodi 302.516 / 2.310).
-- Oko 30.000 parova ima nivo `Unknown`. Prikazuju se kao interakcija nepoznatog nivoa, bez blokade.
+- DDInter licenca je CC BY-NC-SA 4.0 (nekomercijalno): u redu za prototip.
+- DDInter fajlovi imaju 160.235 parova i 1.939 lekova (predlog navodi 302.516 / 2.310). Oko 30.000 parova je nivoa `Unknown`.

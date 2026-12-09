@@ -1,0 +1,103 @@
+profile:
+  id: hipaa
+  name: "HIPAA – Security Rule i Privacy Rule (SAD)"
+  source: "45 CFR Part 160 i Part 164, Subpart C (Security) i E (Privacy)"
+  scope: >
+    Zaštita elektronskih zdravstvenih podataka (ePHI) za softver koji se koristi u SAD.
+    Za EU/Srbiju koristi profil gdpr; oba profila dele iste provere gde se zahtevi poklapaju.
+
+controls:
+  - id: HIPAA-312A-ACCESS
+    clause: "§164.312(a)(1)"
+    title: "Kontrola pristupa ePHI"
+    description: "Pristup imaju samo ovlašćeni korisnici; dokazano testovima."
+    severity: critical
+    verification: automated
+    check: security.access_control_tested
+
+  - id: HIPAA-312A2IV-ENCRYPTION
+    clause: "§164.312(a)(2)(iv), §164.312(e)(2)(ii)"
+    title: "Enkripcija ePHI u mirovanju i prenosu"
+    description: "Konfiguracija predviđa enkripciju; sadržaj potvrđuje odgovorna osoba."
+    severity: major
+    verification: evidence
+    check: security.encryption_config
+
+  - id: HIPAA-312B-AUDIT
+    clause: "§164.312(b)"
+    title: "Audit kontrole"
+    description: "Sistem beleži pristup i radnje nad ePHI (ko, kada, šta); test to proverava."
+    severity: critical
+    verification: automated
+    check: audit.trail_tested
+
+  - id: HIPAA-312C-INTEGRITY
+    clause: "§164.312(c)(1)"
+    title: "Integritet zapisa"
+    description: "Zapisi (uključujući audit log) ne mogu se neovlašćeno menjati ni brisati."
+    severity: major
+    verification: automated
+    check: audit.immutable
+
+  - id: HIPAA-312D-AUTH
+    clause: "§164.312(d)"
+    title: "Autentifikacija osoba"
+    description: "Svaka radnja je vezana za identifikovanog korisnika."
+    severity: major
+    verification: evidence
+    check: security.authentication
+
+  - id: HIPAA-514-DEIDENTIFIED-TEST-DATA
+    clause: "§164.514(b)(2)"
+    title: "Test podaci su de-identifikovani (Safe Harbor)"
+    description: >
+      U repou i test podacima nema 18 identifikatora iz Safe Harbor metode (ime, adresa, datumi,
+      telefon, e-mail, broj zdravstvenog osiguranja, broj kartona …).
+    severity: critical
+    verification: automated
+    check: privacy.no_personal_data_in_repo
+
+  - id: HIPAA-NO-SECRETS
+    clause: "§164.312(a)(1), §164.312(d)"
+    title: "Kredencijali nisu u repou"
+    description: "Ključevi i lozinke za pristup ePHI nisu u kodu ni istoriji commita."
+    severity: critical
+    verification: automated
+    check: security.no_secrets
+
+  - id: HIPAA-NO-EXTERNAL-AI
+    clause: "§164.502(e), §164.308(b)"
+    title: "ePHI ne ide spoljnim servisima bez BAA"
+    description: "Kod ne šalje ePHI spoljnim AI/servisima koji nemaju Business Associate Agreement."
+    severity: critical
+    verification: automated
+    check: privacy.no_personal_data_to_external_ai
+
+  - id: HIPAA-308A1-RISK-ANALYSIS
+    clause: "§164.308(a)(1)(ii)(A)"
+    title: "Analiza bezbednosnih rizika"
+    description: "Procena rizika i ranjivosti za poverljivost, integritet i dostupnost ePHI."
+    severity: major
+    verification: attestation
+
+  - id: HIPAA-308B-BAA
+    clause: "§164.308(b)"
+    title: "Business Associate Agreements su potpisani"
+    description: "Za svakog spoljnog obrađivača ePHI."
+    severity: major
+    verification: attestation
+
+  - id: HIPAA-308A6-INCIDENTS
+    clause: "§164.308(a)(6)"
+    title: "Procedura za bezbednosne incidente"
+    description: "Prepoznavanje, odgovor, ublažavanje i dokumentovanje incidenata."
+    severity: major
+    verification: evidence
+    check: docs.breach_procedure
+
+  - id: HIPAA-316-DOCS
+    clause: "§164.316(b)"
+    title: "Dokumentacija politika se čuva 6 godina"
+    description: "Politike i procedure su dokumentovane i čuvaju se najmanje šest godina."
+    severity: minor
+    verification: attestation

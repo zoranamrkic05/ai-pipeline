@@ -3,25 +3,32 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bezbedan-recept"
+name = "medcomply"
 version = "0.1.0"
-description = "Provera interakcija lekova na receptu, validirana pipeline-om nad DDInter bazom"
+description = "Pipeline koji proverava da li medicinski softver ispunjava regulatorne zahteve (IEC 62304, ISO 14971, GDPR, HIPAA …)"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.115",
-    "uvicorn>=0.30",
+    "pyyaml>=6",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = ["pytest>=8"]
 review = ["anthropic>=1.0"]
+
+[project.scripts]
+medcomply = "medcomply.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+medcomply = ["profiles/*.yaml"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# Jedna komanda pokreće testove frameworka i primera aplikacije.
+testpaths = ["tests", "examples/bezbedan-recept/tests"]
+addopts = "--import-mode=importlib"
 markers = [
-    "req(id): ID kliničkog zahteva koji test proverava (npr. REQ-04)",
-    "golden: test izvučen iz DDInter baze",
+    "req(id): ID zahteva koji test proverava (npr. REQ-04)",
+    "golden: test izvučen iz baze znanja (npr. DDInter)",
 ]

@@ -1,0 +1,29 @@
+# Konfiguracija za medcomply: šta se proverava za ovaj projekat.
+project:
+  name: "Bezbedan recept"
+  # IEC 62304 4.3: propuštena interakcija lekova može dovesti do ozbiljne povrede → klasa C (najstroža).
+  safety_class: C
+  intended_use: >
+    Podrška lekaru u privatnoj klinici: provera interakcija lek-lek i lek-hrana na receptu prema
+    DDInter 2.0 bazi. Konačnu odluku donosi lekar.
+
+# Izabrani regulatorni profili (src/medcomply/profiles/). hipaa se dodaje za tržište SAD;
+# eu-ai-act nije uključen jer proizvod ne sadrži AI model (AI se koristi samo u razvoju → ai-sdlc).
+profiles:
+  - iec62304
+  - iso14971
+  - gdpr
+  - fda-part11
+  - ai-sdlc
+
+# Putanje relativno na ovaj folder; provere ih koriste umesto da pogađaju strukturu projekta.
+paths:
+  requirements: requirements.md
+  source: src
+  tests: tests
+  knowledge_base_tests: tests/test_golden.py
+  test_results: build/test_results.json
+  attestations: compliance/attestations.yaml
+
+settings:
+  requirement_id_pattern: "REQ-\\d{2}"
