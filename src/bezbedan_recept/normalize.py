@@ -5,8 +5,9 @@ from __future__ import annotations
 import re
 import unicodedata
 
+# (?<!-): broj posle crtice nije doza nego deo naziva (npr. izotop "Iodide I-131")
 _DOSE = re.compile(
-    r"\b\d+([.,]\d+)?\s*(mg|g|mcg|µg|ug|ml|iu|ij|%|tbl|tableta|tablete|kaps|kapsule)?\b",
+    r"(?<!-)\b\d+([.,]\d+)?\s*(mg|g|mcg|µg|ug|ml|iu|ij|%|tbl|tableta|tablete|kaps|kapsule)?\b",
     re.IGNORECASE,
 )
 _FORMS = re.compile(

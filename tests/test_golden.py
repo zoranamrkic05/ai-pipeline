@@ -45,13 +45,14 @@ def test_golden_pairs(real_service):
 @pytest.mark.golden
 @pytest.mark.req("REQ-06")
 def test_golden_exact_names_resolve(real_service):
-    """Svaki generički naziv iz golden skupa mora da se prepozna kao potvrđen lek."""
+    """Svaki generički naziv iz golden skupa mora da se prepozna kao TAČNO taj lek (isti DDInter ID)."""
     names = {(c["name_a"], c["id_a"]) for c in CASES} | {(c["name_b"], c["id_b"]) for c in CASES}
     bad = []
-    for name, _id in sorted(names):
+    for name, drug_id in sorted(names):
         m = real_service.matcher.match(name)
-        if m.status.value != "CONFIRMED":
-            bad.append(name)
+        if m.status.value != "CONFIRMED" or m.drug.id != drug_id:
+            got = m.drug.id if m.drug else m.status.value
+            bad.append(f"{name} (očekivano {drug_id}, dobijeno {got})")
     assert not bad, f"Nisu prepoznati: {bad[:20]}"
 
 
