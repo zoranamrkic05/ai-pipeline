@@ -22,13 +22,16 @@ reviziju i radi se tek na kraju – kada je kasno.
 |---|---|
 | **IEC 62304** – životni ciklus softvera | zahtevi → kod → test → rezultat; svaki commit vezan za zahtev; SOUP i ranjivosti; release sa poznatim anomalijama |
 | **ISO 14971** – upravljanje rizikom | opasnost → ozbiljnost × verovatnoća → mera (zahtev) → test koji prolazi; provera prema bazi znanja (golden testovi) |
-| **GDPR** / ZZPL (EU, Srbija) | nema tajni ni podataka pacijenata u repou i logovima; guard rail: lični podaci ne idu spoljnom AI-u; kontrola pristupa; DPIA i ostali dokumenti |
+| **GDPR** / ZZPL (EU, Srbija) | nema tajni ni podataka pacijenata u repou i logovima; guard rail: diff sa ličnim podacima ili tajnama se ne šalje AI-u; kontrola pristupa; DPIA i ostali dokumenti |
 | **21 CFR Part 11** (FDA) | audit trail koji se ne može menjati; izvoz zapisa; odobrenja sa imenom i vremenom |
 | **AI SDLC** (interni profil dobre prakse) | poreklo AI koda u svakom commitu; AI kod ne ulazi bez odobrenja čoveka; nalaz AI review-a se čuva |
 | **HIPAA**, **EU AI Act** | dodatni profili – projekat bira koje regulative važe za njega |
 
 **7 profila, 78 kontrola**, svaka sa tačnim članom standarda: 47 proverava mašina u potpunosti,
 22 traže dokument koji mašina pronađe a čovek potvrdi, 9 su organizacione obaveze (samo ljudska potvrda).
+
+Primer Bezbedan recept koristi **5 profila (59 kontrola)**: IEC 62304, ISO 14971, GDPR, 21 CFR Part 11 i
+AI SDLC. HIPAA važi za tržište SAD, a EU AI Act za proizvode koji sadrže AI model, pa ih primer ne uključuje.
 
 ### Nikad „usklađeno“ bez dokaza
 
@@ -44,10 +47,12 @@ reviziju i radi se tek na kraju – kada je kasno.
 ```
 commit ──► 1. pre-commit hook   tajne i podaci pacijenata ne mogu ni da uđu u commit
   PR   ──► 2. CI                testovi + golden testovi prema bazi znanja (DDInter)
-       ──► 3. Claude review     AI pregleda diff po checklist-u (savetuje, ne odlučuje);
-                                diff sa ličnim podacima se NE šalje AI-u
-       ──► 4. gate              pala kritična kontrola ili nema odobrenja čoveka → merge blokiran
-       ──► 5. paket dokaza      JSON + HTML izveštaj sa traceability matricom, čuva se uz svaki build
+       ──► 3. Claude review     AI pregleda diff po checklist-u i ostavlja komentar na PR-u – savet,
+                                ne ulazi u gate; diff sa ličnim podacima ili tajnama se NE šalje AI-u
+       ──► 4. odobrenje čoveka  recenzent koji nije autor odobrava PR
+       ──► 5. gate              medcomply check (78 kontrola): pala kritična kontrola ili nema
+                                odobrenja čoveka → merge blokiran
+       ──► 6. paket dokaza      JSON + HTML izveštaj sa traceability matricom, čuva se uz svaki build
 ```
 
 **Simbolički deo** (deterministične provere i testovi prema izvoru istine) odlučuje o spajanju.
@@ -60,9 +65,10 @@ testovi, rizici i dokumenti).
 ## Šta je pipeline uhvatio tokom našeg razvoja
 - **Izotopi joda** „Iodide I-123“ i „Iodide I-131“ stapali su se u isti naziv, pa bi sistem tiho izabrao
   pogrešan lek – uhvatio golden test prema DDInter-u (commit `d402226`, REQ-06).
-- **Gate koji nikad ne pada**: `medcomply check | tee` u CI-ju vraćao je izlazni kod od `tee` (uvek 0);
-  ispravljeno sa `set -o pipefail`.
-- **Direktan merge commit bez reference** na `main` – oborio je kontrolu traceability-ja dok proces nije popravljen.
+- **Merge commit bez REQ reference**: kada je `main` spojen u granu preko GitHub-a, nastao je commit bez
+  REQ oznake i bez izjave o poreklu – kontrola traceability-ja je oborila `main` dok pravilo nije popravljeno (PR #5).
+- **PR bez odobrenja čoveka**: PR #3 je bio crven dok ga recenzent koji nije autor nije odobrio; posle
+  odobrenja CI se ponovo pokrenuo i prošao.
 
 ## Pokretanje
 
